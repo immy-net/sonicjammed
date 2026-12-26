@@ -78,4 +78,4 @@ rendering/audio, browser IndexedDB persistence and extensive gameplay remain
 unverified because the authoring workspace has no working Chromium binary or
 GitHub authentication.
 
-Engine sources and credits are in CREDITS.md. This is an unofficial fan project.
+Engine sources and credits are in CREDITS.md. This is an unofficial fan project. 
