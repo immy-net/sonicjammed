@@ -1,10 +1,10 @@
 {
   "s1": {
-    "kind": "native-v14",
-    "script": "./vendor/native-v14/s1/engine.js",
-    "wasm": "./vendor/native-v14/s1/engine.wasm",
+    "kind": "native-v15",
+    "script": "./vendor/native-v15/s1/engine.js",
+    "wasm": "./vendor/native-v15/s1/engine.wasm",
     "experimental": true,
-    "wasmSha256": "a1ec5152283f45f422cf30583cdb4f4906bd4e413665ff9ee42adf0a779fed95",
+    "wasmSha256": "9ffacecb75cd2f23e37d1f7d44fabf4a5f1095fca8c65fc080426757064ae4af",
     "sourceWasmSha256": "1547c6a7ef802e0e6d862a792537d73b44a139c260c195c6c7723d5aa343bde3",
     "sourceZip": "Sonic-1-WASM-main.zip",
     "debugSectionsRemoved": [
@@ -14,14 +14,24 @@
       ".debug_abbrev",
       ".debug_line",
       ".debug_str"
-    ]
+    ],
+    "frameDelayPatch": {
+      "function": "RetroEngine::Run()",
+      "functionIndex": 647,
+      "bodyOffset": 397,
+      "fileOffset": 600378,
+      "before": "10ad0f",
+      "after": "1a0101",
+      "inputSha256": "a1ec5152283f45f422cf30583cdb4f4906bd4e413665ff9ee42adf0a779fed95",
+      "outputSha256": "9ffacecb75cd2f23e37d1f7d44fabf4a5f1095fca8c65fc080426757064ae4af"
+    }
   },
   "s2": {
-    "kind": "native-v14",
-    "script": "./vendor/native-v14/s2/engine.js",
-    "wasm": "./vendor/native-v14/s2/engine.wasm",
+    "kind": "native-v15",
+    "script": "./vendor/native-v15/s2/engine.js",
+    "wasm": "./vendor/native-v15/s2/engine.wasm",
     "experimental": true,
-    "wasmSha256": "712597e76ab494ce2e372a209f2a76f100a004be84470793b7008186085cac6e",
+    "wasmSha256": "e1c52ca616529e3c9fac152526e0057c7d01e5c0930970fc1b1b972e09ea0547",
     "sourceWasmSha256": "1ad0144b7993d3ee9b7f0f6b49061b351abea528387cabae11f12893b7d6580f",
     "sourceZip": "Sonic-2-WASM-main.zip",
     "debugSectionsRemoved": [
@@ -31,12 +41,22 @@
       ".debug_abbrev",
       ".debug_line",
       ".debug_str"
-    ]
+    ],
+    "frameDelayPatch": {
+      "function": "RetroEngine::Run()",
+      "functionIndex": 647,
+      "bodyOffset": 397,
+      "fileOffset": 600378,
+      "before": "10910f",
+      "after": "1a0101",
+      "inputSha256": "712597e76ab494ce2e372a209f2a76f100a004be84470793b7008186085cac6e",
+      "outputSha256": "e1c52ca616529e3c9fac152526e0057c7d01e5c0930970fc1b1b972e09ea0547"
+    }
   },
   "cd": {
-    "kind": "native-v14",
-    "script": "./vendor/native-v14/cd/engine.js",
-    "wasm": "./vendor/native-v14/cd/engine.wasm",
+    "kind": "native-v15",
+    "script": "./vendor/native-v15/cd/engine.js",
+    "wasm": "./vendor/native-v15/cd/engine.wasm",
     "experimental": true,
     "wasmSha256": "1a2877dfb038c782b1d12badddc04f094f888f57ca2eb5b191793b7af6038eb2",
     "sourceWasmSha256": "d1af78aa84d6675070c3404dc9fa7cbb1044b767d2c5d8a572cc27f8f5742982",

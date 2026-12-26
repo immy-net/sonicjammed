@@ -1,11 +1,12 @@
 {
-  "build": 14,
+  "build": 15,
   "source": "User-supplied Sonic 1, Sonic 2 and Sonic CD WASM ZIP files",
-  "method": "Exact release WASM and JavaScript in a controlled Node runtime; WebGL is mocked. SDL audio is explicitly initialised, then sound effect 0 is requested and PCM buffers are measured. No speaker or real browser is used.",
+  "method": "Exact Build 15 release WASM and JavaScript in a controlled Node runtime with mocked WebGL. SDL audio is explicitly initialised and sound effect 0 requested; PCM buffers are measured. A separate frame-header probe compares original and patched Sonic 1/2 timing, with gameplay/rendering disabled. No speaker or real browser is used.",
   "not_proven": [
     "Full browser graphics or input",
     "Complete in-game audio/music playback",
-    "Audibility on the user device"
+    "Audibility on the user device",
+    "Full-browser FPS or device-specific performance improvements"
   ],
   "data_bundled_in_site_update": false,
   "games": {
@@ -19,7 +20,28 @@
       "graphics_warnings": [
         "emscripten_set_main_loop_timing: Cannot set timing mode for main loop since a main loop does not exist! Call emscripten_set_main_loop first to set one up."
       ],
-      "result": "non-zero sound-effect samples observed"
+      "result": "non-zero sound-effect samples observed",
+      "retested_build": 15,
+      "frame_header_probe": {
+        "baseline": {
+          "game": "s1",
+          "mode": "baseline",
+          "iterations": 20,
+          "meanMs": 16.103326149999997,
+          "minMs": 16.022282000000132,
+          "maxMs": 16.966020999999955,
+          "scope": "Frame timing and event polling only; gameplay/rendering disabled; temporary Run export added for this measurement"
+        },
+        "patched": {
+          "game": "s1",
+          "mode": "patched",
+          "iterations": 20,
+          "meanMs": 0.061076050000008306,
+          "minMs": 0.001993999999967855,
+          "maxMs": 1.153186999999889,
+          "scope": "Frame timing and event polling only; gameplay/rendering disabled; temporary Run export added for this measurement"
+        }
+      }
     },
     "s2": {
       "archive_bytes": 46736131,
@@ -31,7 +53,28 @@
       "graphics_warnings": [
         "emscripten_set_main_loop_timing: Cannot set timing mode for main loop since a main loop does not exist! Call emscripten_set_main_loop first to set one up."
       ],
-      "result": "non-zero sound-effect samples observed"
+      "result": "non-zero sound-effect samples observed",
+      "retested_build": 15,
+      "frame_header_probe": {
+        "baseline": {
+          "game": "s2",
+          "mode": "baseline",
+          "iterations": 20,
+          "meanMs": 16.096895700000015,
+          "minMs": 16.019661000000042,
+          "maxMs": 17.223205000000007,
+          "scope": "Frame timing and event polling only; gameplay/rendering disabled; temporary Run export added for this measurement"
+        },
+        "patched": {
+          "game": "s2",
+          "mode": "patched",
+          "iterations": 20,
+          "meanMs": 0.049192549999997934,
+          "minMs": 0.0020400000000790897,
+          "maxMs": 0.9070279999998547,
+          "scope": "Frame timing and event polling only; gameplay/rendering disabled; temporary Run export added for this measurement"
+        }
+      }
     },
     "cd": {
       "archive_bytes": 78711043,
@@ -53,7 +96,8 @@
         "LIBGL: Hack to trigger a SwapBuffers when a Full Framebuffer Blit on default FBO is done",
         "LIBGL: Current folder is:/"
       ],
-      "result": "non-zero sound-effect samples observed"
+      "result": "non-zero sound-effect samples observed",
+      "retested_build": 15
     }
   }
 }

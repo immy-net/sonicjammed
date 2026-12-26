@@ -1,9 +1,9 @@
 import {readSetting,writeSetting} from './rom-store.mjs';
-import {HOSTED} from './collection.mjs?v=14';
-import {launchPlan} from './launch-plan.mjs?v=14';
-import {createControlBar,controlsSummary,parseBindingRows,controlRows} from './player-controls.mjs?v=14';
+import {HOSTED} from './collection.mjs?v=15';
+import {launchPlan} from './launch-plan.mjs?v=15';
+import {createControlBar,controlsSummary,parseBindingRows,controlRows} from './player-controls.mjs?v=15';
 const $=s=>document.querySelector(s);
-const engines=await fetch('./native-engines.json?v=14',{cache:'no-store'}).then(r=>r.ok?r.json():{}).catch(()=>({}));
+const engines=await fetch('./native-engines.json?v=15',{cache:'no-store'}).then(r=>r.ok?r.json():{}).catch(()=>({}));
 let frame=null,active=null,activeGame=null,bar=null,closing=false,closeTimer=null;
 const start=$('#start-game'),state=$('#engine-state');
 function update(){const g=window.jam?.selectedGame(),plan=launchPlan(g?.id,window.jam?.filesFor(g?.id)||[],engines);start.disabled=!plan.enabled||!!frame;start.textContent=plan.label;$('#game-controls').textContent=g&&plan.enabled?controlsSummary(g):'BROWSER ENGINE NOT CONNECTED';state.textContent=g?.kind==='rom'?'WEBRETRO · LOCAL ROM':g?.kind==='hosted'?'HOSTED WEB PORT':g?.kind==='native'&&plan.enabled?'EXPERIMENTAL NATIVE WASM':'BROWSER ENGINE NOT CONNECTED'}

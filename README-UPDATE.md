@@ -1,8 +1,29 @@
-# Sonic Jammed experimental native engines and saved controls — Build 14
+# Sonic Jammed display and performance update — Build 15
 
 This ZIP updates the dark GitHub Pages build supplied earlier in this conversation.
 It includes the frontend and the three supplied native engine code/WASM builds.
 Their bundled index.data game archives are excluded.
+
+## What changed in Build 15
+
+- Native games open centred at a smaller Standard size, capped at 1272×720 and
+  scaled down to fit smaller screens. SIZE switches to a larger contained fit.
+- Sonic 1/2 no longer busy-wait for about 16 ms inside each frame. Their existing
+  60 Hz scheduler supplies the timing, leaving that thread time for game/audio
+  work. Audio monitoring and autosave overhead are reduced as well.
+- WebRetro shows a short controls introduction before launch, directing players
+  to **Controls → Keybinds in the top-left menu**. Saved custom keys are retained.
+- All covers, the approved design, existing imports and Build 14 save/profile
+  storage keys are retained. All three native titles remain Experimental.
+
+Upload every extracted file over the existing repository root, including the
+new **vendor/native-v15/** folder and **native-engines.json**. Keep older vendor
+folders. Wait for Pages and hard-refresh to **BUILD 15**; do not clear site data.
+
+72 regression checks pass. Controlled tests confirm that the redundant frame
+wait is removed and all three release engines still output non-zero audio
+samples. Full browser performance and speaker playback still need your test.
+See BUILD15-NOTES.md and NATIVE-ENGINE-AUDIT.json for evidence and limitations.
 
 ## What changed in Build 14
 
@@ -281,5 +302,6 @@ availability and compatibility with the current upstream WebRetro picker still
 need testing from your deployed Pages link. Runtime messages report missing or
 changed upstream resources; hosted players have an OPEN SEPARATELY fallback.
 
-The existing native WASM engines are not changed in this update. A small same-origin wrapper loads the installed runner.html and inserts the audio hook before runner.mjs executes. Their earlier
-verification belongs to the base build. No new native-engine test is claimed.
+Build 15 uses the supplied native engines with the precisely scoped Sonic 1/2
+frame-delay patch described above. The older runner remains available for older
+saves. Controlled native probes and their limits are recorded in the audit.

@@ -41,7 +41,7 @@ export function createControlBar(container,game,{onAudio,onControls,onPause,open
  status.textContent=game.kind==='hosted'?'Sound: click inside the game after it loads.':'Sound: start the game, then click its screen or Enable audio.';
  container.append(legend,actions,status);
  return {
-  setAudio(value){const labels={waiting:'Sound: start the game first.',running:'Audio engine running · If silent, check game volume and browser tab mute.',blocked:'Sound blocked · Use Enable audio; if needed, click the in-screen audio button.',paused:'Sound paused with the player.',closed:'Audio device closed · Restart this player.',error:'Sound could not resume · Click inside the game and retry.'};status.textContent=labels[value?.state]||'Sound: click inside the game to enable audio.'},
+  setAudio(value){const labels={waiting:'Sound: start the game first.',running:'Audio engine running · If silent, check game volume and browser tab mute.',blocked:'Sound blocked · Use Enable audio; if needed, click the in-screen audio button.',paused:'Sound paused with the player.',closed:'Audio device closed · Restart this player.',error:'Sound could not resume · Click inside the game and retry.'};status.textContent=(typeof value?.detail==='string'&&value.detail.length<=300?value.detail:labels[value?.state])||'Sound: click inside the game to enable audio.'},
   setMessage(text){status.textContent=text},
   setPause(value){if(pauseButton){pauseButton.disabled=!value?.available;pauseButton.textContent=value?.paused?'RESUME':'PAUSE';pauseButton.setAttribute('aria-pressed',String(!!value?.paused))}},
   setBindings(bindings){const rows=controlRows(game,bindings);rows.forEach(([label,value],i)=>{if(fields[i]){fields[i].name.textContent=label;fields[i].key.textContent=value}})},

@@ -1,11 +1,11 @@
 {
-  "build": "14-experimental-supplied-native-engines-and-persisted-keyboard",
-  "delivery": "Pages update including user-supplied native engine JavaScript/WASM under vendor/native-v14. Game data is excluded. Older native player files are retained in the repository for previous-save access.",
+  "build": "15-contained-native-display-and-nonblocking-frame-timing",
+  "delivery": "Pages update including supplied native engine JavaScript/WASM under vendor/native-v15. S1/S2 have a precisely scoped redundant frame-delay patch; CD WASM is unchanged. Game data is excluded. Retain older native files for previous-save access.",
   "catalogue_entries": 39,
   "cartridge_entries": 33,
   "regions": "All database-listed regions and revisions of the supported titles; no country restriction.",
   "checks": {
-    "node_tests_passed": 66,
+    "node_tests_passed": 72,
     "first_party_javascript_syntax": "passed",
     "roms_rsdk_and_audio_included": false,
     "cover_artwork_included": true
@@ -26,7 +26,11 @@
     "Mania launch enabled without imports and hosted close without native save messages",
     "Exact release WASM/JS using uploaded game archives and SDL sound-effect output probes",
     "First-use, reload, custom-edit, reset and per-console/path keyboard storage scenarios",
-    "Native save-path filtering and settings profile preservation"
+    "Native save-path filtering and settings profile preservation",
+    "Reported desktop dimensions, doubled SDL buffers, small-window containment and important inline styles",
+    "Audio callback delegation, sparse monitoring, delayed non-zero detection and error propagation",
+    "Sonic 1/2 patched WASM validation and reconstruction of the exact Build 14 input hashes",
+    "Controlled baseline/patched frame-header timing with gameplay and rendering disabled"
   ],
   "not_verified": [
     "Live hosted iframe framing and storage policies",
@@ -96,7 +100,13 @@
     "All three native titles are visibly experimental",
     "WebRetro keyboard values are migrated once into per-project, per-console storage; subsequent custom edits survive reload",
     "Native data selector accepts supplied index.data and chooses the newest imported archive",
-    "Native saves use a new snapshot store with export/restore; old databases remain intact"
+    "Native saves use a new snapshot store with export/restore; old databases remain intact",
+    "Native standard display capped at 1272x720 with contained window-fit toggle",
+    "Redundant Sonic 1/2 per-frame SDL busy wait removed while 60 Hz scheduling is retained",
+    "Audio output sampling reduced; no status publication inside the audio callback",
+    "Native autosave moved to a one-minute idle schedule; acknowledged close-save retained",
+    "WebRetro controls setup introduction before launch and corrected script version query",
+    "Shared footer displays actual native audio-device detail"
   ],
   "artwork": {
     "bundled_user_images": 31,
@@ -139,6 +149,8 @@
     "archive_loader": "Local browser import, including supplied single-file index.data bundles",
     "save_store": "native-state-v14:<game> in existing settings database",
     "legacy_save_migration": "Not confirmed; old databases/files are retained and previous player is linked",
-    "audio_probe": "NATIVE-ENGINE-AUDIT.json; non-zero sound effects for all 3 cores, mocked graphics"
+    "audio_probe": "NATIVE-ENGINE-AUDIT.json; non-zero sound effects for all 3 cores, mocked graphics",
+    "frame_delay_patch": "S1/S2 only; exact location and hashes in native-engines.json; CD WASM unchanged",
+    "display": "Centred Standard <=1272x720 or contained window fit, display-only scaling"
   }
 }
