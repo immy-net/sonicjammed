@@ -6,7 +6,7 @@ export function createCDCutscenePlayer({video,overlay,title,status,playButton,sk
  let current=null,serial=0,disposed=false,resuming=false,lastRequest=null,lastResult=null,resumeTask=Promise.resolve();
  const inspect=()=>({active:!!current,resuming,id:current?.slot.id||null,label:current?.slot.label||null,phase:current?.phase||(resuming?'resuming':'idle'),paused:!!current&&video.paused,canToggle:!!current?.url,lastRequest,lastResult});
  const changed=()=>onChange(inspect());
- function release(){video.pause();video.removeAttribute('src');video.load();if(current)current.url=null}
+ function release(){video.pause();video.removeAttribute('src');video.load();if(current?.url?.startsWith('blob:'))URL.revokeObjectURL(current.url);if(current)current.url=null}
  async function finish(reason='skipped',{resume=true}={}){
   if(!current)return resumeTask;
   const previous=current;serial++;release();current=null;overlay.hidden=true;lastResult={id:previous.slot.id,reason};resuming=resume;changed();
@@ -45,7 +45,20 @@ export function createCDCutscenePlayer({video,overlay,title,status,playButton,sk
  }
  function onMediaChange(){if(!current)return;if(!video.paused){current.phase='playing';playButton.hidden=true}else if(current.phase==='playing'){current.phase='paused';playButton.textContent='RESUME CUTSCENE';playButton.hidden=false}changed()}
  function ended(){if(current&&video.ended)void finish('ended')}
- function failed(){if(!current?.url||!video.error)return;current.phase='error';status.textContent='This cutscene could not be loaded or played. Retry or skip to continue.';playButton.textContent='RETRY';playButton.hidden=false;changed()}
+ // Some hosts serve MP4s with the wrong type, or serve an error page instead.
+ // Fetch the clip once: replay real MP4 bytes as video/mp4, else say why not.
+ async function recover(item){
+  item.recovered=true;const url=item.url,stale=()=>disposed||current!==item||item.url!==url;
+  item.phase='error';status.textContent='Checking the video file…';playButton.textContent='RETRY';playButton.hidden=false;changed();
+  try{
+   const response=await fetch(url,{cache:'reload'});
+   if(!response.ok)throw Error('the server returned '+response.status+' for '+url);
+   const bytes=await response.arrayBuffer();if(stale())return;
+   if(String.fromCharCode(...new Uint8Array(bytes.slice(4,8)))!=='ftyp')throw Error(url+' is not an MP4 (got '+bytes.byteLength+' bytes). Re-upload the videos/cd folder');
+   item.url=URL.createObjectURL(new Blob([bytes],{type:'video/mp4'}));video.src=item.url;video.load();if(!item.hold)await play();
+  }catch(error){if(stale())return;item.phase='error';status.textContent='Cutscene could not load: '+error.message+'.';playButton.textContent='RETRY';playButton.hidden=false;changed()}
+ }
+ function failed(){if(!current?.url||!video.error)return;if(!current.recovered&&!current.url.startsWith('blob:')){void recover(current);return}current.phase='error';status.textContent='This cutscene could not be loaded or played. Retry or skip to continue.';playButton.textContent='RETRY';playButton.hidden=false;changed()}
  video.addEventListener('play',onMediaChange);video.addEventListener('pause',onMediaChange);video.addEventListener('ended',ended);video.addEventListener('error',failed);
  video.volume=0.8;video.muted=false;
  playButton.onclick=()=>{if(current?.phase==='error'&&current.url)video.load();void play()};skipButton.onclick=()=>void finish('skipped');

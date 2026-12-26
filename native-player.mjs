@@ -3,7 +3,7 @@ import {readNativeData,readNativeState,writeNativeState,nativeSettings,snapshotN
 import {fitNativeCanvas} from './native-display.mjs?v=16';
 import {observeNativeAudio} from './native-audio-meter.mjs?v=15';
 import {CD_CUTSCENES,cdCutsceneURL} from './cd-cutscene-catalogue.mjs?v=17';
-import {createCDCutscenePlayer} from './cd-cutscene-player.mjs?v=17';
+import {createCDCutscenePlayer} from './cd-cutscene-player.mjs?v=20';
 import {createNativePixelPresenter} from './native-pixel-presenter.mjs?v=18';
 const game=new URLSearchParams(location.search).get('game'),entry=GAME_BY_ID[game],$=id=>document.getElementById(id),canvas=$('canvas');
 let data=null,saved=null,engine=null,audio=null,movies=null,pixels=null,gameMuted=false,audioGain=null,routedAudioNode=null,previousMovieMute=false,starting=false,running=false,paused=false,closing=false,timer=null,saveTimer=null,idleSave=null,persisting=Promise.resolve(),lastPublish='',lastPlayerPublish='',meter=null,frameRate=60,displayMode='standard',fitPending=false,displayGeometry=null,log=[];
