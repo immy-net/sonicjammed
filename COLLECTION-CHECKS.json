@@ -1,11 +1,11 @@
 {
-  "build": "11b-sonic-jammed-logo",
+  "build": "13-mania-hosted-integration",
   "delivery": "Update overlay for the existing dark-controls Pages build. Native engine files are retained in the repository.",
   "catalogue_entries": 39,
   "cartridge_entries": 33,
   "regions": "All database-listed regions and revisions of the supported titles; no country restriction.",
   "checks": {
-    "node_tests_passed": 36,
+    "node_tests_passed": 55,
     "first_party_javascript_syntax": "passed",
     "roms_rsdk_and_audio_included": false,
     "cover_artwork_included": true
@@ -18,7 +18,12 @@
     "Simulated AudioContext running/suspended/closed transitions",
     "Trusted and synthetic user input events",
     "Manual pause/hidden-tab guards and cross-origin message rejection",
-    "Bundled cover paths and source SHA-256 checksums"
+    "Bundled cover paths and source SHA-256 checksums",
+    "Simulated parent/child audio-device ownership and sample-rate mismatch",
+    "Simulated WebGL default framebuffer, render targets and DPR mismatch",
+    "Explicit engine pause/resume calls without DOM clicks",
+    "WebRetro default-binding fixtures with preserved custom settings",
+    "Mania launch enabled without imports and hosted close without native save messages"
   ],
   "not_verified": [
     "Live hosted iframe framing and storage policies",
@@ -27,7 +32,11 @@
     "Real browser graphics/audio",
     "Audible Sonic 1/2 playback on the user\u2019s browser",
     "Sonic 4 action keys (use the port Help & Options)",
-    "Real-browser visual/layout review of the refined typography and lighting"
+    "Real-browser visual/layout review of the refined typography and lighting",
+    "Audible playback after the Build 12 audio changes",
+    "CD high-DPI rendering against the installed native engine",
+    "Live upstream default-binding object shape and Chrome advice modal styling",
+    "Live Mania iframe gameplay, framing, third-party storage and actual keyboard mappings"
   ],
   "base_files_retained": [
     "engines.json",
@@ -46,7 +55,8 @@
     "air": "https://projects.sappharad.com/s3air_ios/20260328_beta/sonic3air_web.html",
     "sonic4": "https://wamwoowam.co.uk/sonic4/",
     "webretro": "https://cdn.jsdelivr.net/gh/BinBashBanana/webretro@master/",
-    "identification": "https://cdn.jsdelivr.net/gh/libretro/libretro-database@master/metadat/no-intro/"
+    "identification": "https://cdn.jsdelivr.net/gh/libretro/libretro-database@master/metadat/no-intro/",
+    "mania": "https://ugbontop.github.io/Sonic-Mania-InYourBrowser/"
   },
   "changes": [
     "Shared footer on native, WebRetro and hosted players",
@@ -64,7 +74,16 @@
     "Locally bundled Inter Regular and Bold with OFL license",
     "Upright game names, larger labels and improved line spacing",
     "Soft selection edge, cover spotlight and visible keyboard focus",
-    "Sonic Jammed wordmark restores the earlier bold italic logo style; approved UI typography retained"
+    "Sonic Jammed wordmark restores the earlier bold italic logo style; approved UI typography retained",
+    "Sonic 1/2 START-click audio device lease, claimed only by the designated frame",
+    "Matching-rate native audio warmup and blocked HTML media retry",
+    "CD contained full-window canvas with targeted high-DPI viewport/scissor correction",
+    "Explicit engine pause/resume API instead of guessed DOM control IDs",
+    "ASDZ action defaults, arrow-key D-pad and Q/E shoulders",
+    "WebRetro default initializer adaptation with saved custom binding priority",
+    "Narrow Chrome-performance advice filtering",
+    "Player diagnostic report export with no ROM/audio bytes",
+    "Existing Mania entry launches the user-provided hosted URL with controls/audio help and separate-tab fallback"
   ],
   "artwork": {
     "bundled_user_images": 31,

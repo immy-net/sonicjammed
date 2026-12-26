@@ -1,7 +1,64 @@
-# Sonic Jammed logo update — Build 11b
+# Sonic Jammed Mania integration — Build 13
 
 This ZIP updates the dark GitHub Pages build supplied earlier in this conversation.
 It contains changed frontend files, not a second copy of the native engines.
+
+## What changed in Build 13
+
+Sonic Mania now opens the user-selected hosted port inside the shared iframe
+player at https://ugbontop.github.io/Sonic-Mania-InYourBrowser/ . The existing
+Mania entry and cover are retained, so the catalogue still has 39 entries.
+START is enabled without a frontend-side file import or native-engine check.
+
+The shared footer offers controls help, audio help and OPEN SEPARATELY. Mania's
+own controls, setup and saves belong to the hosted port; save in-game before
+RETURN TO MENU. The launcher does not claim to apply WebRetro's ASDZ/QE default
+profile or its native audio helper across a different website's origin.
+
+The page HTML was reachable during this update. Live iframe framing, third-party
+storage, keyboard mappings and gameplay still need a deployed browser check.
+OPEN SEPARATELY is available if the host cannot run inside a frame.
+
+This package also includes the Build 12 compatibility changes and all covers.
+Upload over the existing repository, keep vendor/ and the native engine files,
+then hard refresh after deployment and confirm BUILD 13.
+
+## What changed in Build 12
+
+This update targets the reported silent Sonic 1/2 audio, small/lower-left CD
+picture, destructive pause button, Chrome-performance advice and default keys.
+See RUNTIME-FIXES.md for the implementation, limits and test steps.
+
+The START click unlocks an audio device before asynchronous Sonic 1/2 startup.
+The intended child engine can reuse it at the matching sample rate. Blocked
+HTML game-audio playback can also retry after a trusted click. These are browser
+compatibility changes; actual audible playback remains unverified here.
+
+CD uses a full-window contained canvas. Its WebGL viewport/scissor helper fixes
+only a matching logical/device-pixel mismatch on the default render target.
+This targets the lower-left image pattern in the supplied screenshot; a real
+rendering check on the deployed site is still needed.
+
+The footer no longer clicks elements called suspend/pause. It uses exported
+engine pause/resume methods, and stays disabled when those methods are absent.
+Enter remains the in-game Start/Pause key.
+
+Default keyboard layout: arrow-key D-pad; ASDZ face buttons where the console
+has those buttons; Q/E for L/R; Enter for Start; Right Shift for Select.
+Native Sonic actions all map to the existing safe Z action, avoiding X's older
+pause collision. WebRetro's upstream default object is adapted before startup;
+stored custom WebRetro bindings retain priority. The footer reads its binding
+table when opened. A changed/unsupported upstream default format is reported,
+and that version's Controls → Keybinds remains available.
+
+Chrome performance advice is filtered in the owned WebRetro frame. Actual error
+and destructive confirmation dialogs are retained. No user-agent spoofing is
+used. Custom upstream dialog styling still needs a browser check.
+
+Upload the extracted contents over the repository root. Keep the installed
+vendor/ engines and original native runner files. Confirm BUILD 12 on the page
+after deployment and a hard refresh. Do not clear site data: existing imports
+and game saves retain their database names.
 
 ## What changed in Build 11b
 
@@ -88,18 +145,18 @@ No ROMs, RSDK archives, Android packages or game audio are included.
 
 ## Collection
 
-There are 39 entries: the three native mobile ports; hosted Sonic 3 A.I.R. and
-Sonic 4 Episode I; the pending Mania entry; and 33 cartridge games across Mega
+There are 39 entries: the three native mobile ports; hosted Sonic 3 A.I.R.,
+Sonic 4 Episode I and Sonic Mania; and 33 cartridge games across Mega
 Drive, Master System, Game Gear, Game Boy Advance and Neo Geo Pocket Color.
 
 The list is grouped by console. Use PLATFORM and search to find a game. The cartridge list includes Sonic 1/2/3,
 Sonic & Knuckles, Sonic 3 & Knuckles, 3D Blast, Spinball, Mean Bean Machine, Chaos,
 Triple Trouble, Blast, Drift 1/2, Labyrinth, Tails Adventure, Tails' Skypatrol,
 Advance 1/2/3, Battle, Pinball Party, Genesis and Pocket Adventure, on the listed
-systems. Sonic 3D Blast here is the Mega Drive version. Mania remains unconnected;
-Forever and Absolute mod integration also remains pending.
+systems. Sonic 3D Blast here is the Mega Drive version. Mania uses the supplied
+hosted port. Forever and Absolute mod integration remains pending.
 
-### Sonic 3 A.I.R. and Sonic 4
+### Sonic 3 A.I.R., Sonic 4 and Sonic Mania
 
 Press START to open the supplied hosted port inside the frontend. Select your
 files inside that port; the frontend does not require an import first. Their
@@ -111,7 +168,7 @@ A cross-origin iframe cannot expose its save API to this launcher. Save in-game
 before RETURN TO MENU. That button closes the hosted player without claiming an
 acknowledged save. Third-party storage restrictions or framing headers may require
 OPEN SEPARATELY, provided below the player. The hosted URLs are fixed in the
-catalogue to the two links supplied by you.
+catalogue to the three links supplied by you.
 
 ### Cartridge ROMs / WebRetro
 

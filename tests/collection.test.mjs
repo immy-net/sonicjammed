@@ -14,8 +14,8 @@ const artworkStub=()=>({async show(){},reset(){}});
 test('all requested cartridge families and hosted ports have distinct stable slots',()=>{
  assert.equal(GAMES.length,new Set(GAMES.map(g=>g.id)).size);assert.equal(GAMES.length,39);
  assert.equal(GAMES.filter(g=>g.kind==='rom'&&g.system==='gba').length,6);assert.equal(GAMES.filter(g=>g.kind==='rom'&&g.system==='gg').length,12);
- for(const id of ['s3','s4']){const plan=launchPlan(id);assert.equal(plan.kind,'hosted');assert.equal(plan.import,undefined);assert.equal(plan.url,HOSTED[id].url)}
- assert.equal(launchPlan('mania').enabled,false);assert.equal(launchPlan('bogus').enabled,false);
+ for(const id of ['s3','s4','mania']){const plan=launchPlan(id);assert.equal(plan.kind,'hosted');assert.equal(plan.import,undefined);assert.equal(plan.url,HOSTED[id].url)}
+ assert.equal(launchPlan('mania').enabled,true);assert.equal(HOSTED.mania.url,'https://ugbontop.github.io/Sonic-Mania-InYourBrowser/');assert.equal(launchPlan('bogus').enabled,false);
 });
 test('regional revisions share the same slot; Japanese alternate titles are accepted',()=>{
  const regional=parseDat(rows([['Sonic Advance (USA) (En,Ja,Fr,De,Es)',a,4],['Sonic Advance (Europe) (Rev 1)',b,4],['Sonic Advance (Japan)',c,4],['Sonic Advance 2 (USA)',a,8]]),'gba');assert.equal(regional.length,4);
@@ -39,7 +39,7 @@ test('database fetch failures do not unlock an unidentified ROM and can be retri
 test('known stored records unlock WebRetro while the native launch route is retained',()=>{
  assert.equal(launchPlan('md-3d',[{game:'md-3d',name:'Sonic 3D.bin'}]).import,true);
  assert.equal(launchPlan('md-3d',[{game:'md-3d',kind:'rom',sha1:a}]).kind,'webretro');assert.equal(launchPlan('md-3d',[{game:'md-3d',kind:'rom',sha1:a}]).import,false);
- assert.equal(launchPlan('s1',[],{s1:{}}).import,true);assert.equal(launchPlan('s1',[{game:'s1',name:'Data.rsdk.xmf'}],{s1:{}}).url,'./native-player.html?game=s1');
+ assert.equal(launchPlan('s1',[],{s1:{}}).import,true);assert.equal(launchPlan('s1',[{game:'s1',name:'Data.rsdk.xmf'}],{s1:{}}).url,'./native-player.html?v=12&game=s1');
 });
 test('SMS/GG copier headers are normalised; save names survive filename changes',()=>{
  const bytes=new Uint8Array(16384+512);bytes[512]=9;assert.equal(normaliseRom(bytes,'sms').length,16384);assert.equal(normaliseRom(bytes,'sms')[0],9);assert.equal(normaliseRom(bytes,'md'),bytes);
@@ -68,7 +68,7 @@ class Element{
 function dom(){const elements=new Map(),get=key=>{if(!elements.has(key))elements.set(key,new Element());return elements.get(key)};get('#files').hidden=true;get('#options').hidden=true;get('#player').hidden=true;return {get,document:{querySelector:get,querySelectorAll:()=>[],createElement:()=>new Element(),addEventListener(){},documentElement:new Element(),body:new Element()}}}
 test('the actual menu filters by platform, searches, selects and distinguishes hosted imports',async()=>{
  const {get,document}=dom(),sandbox={document,createMotion:motionStub,createArtworkUI:artworkStub,location:{href:'https://jam.example/project/'},navigator:{},GAMES,GAME_BY_ID,GROUPS,SYSTEMS,identifyRom,resetDatabaseCache,openDB:()=>new Promise(()=>{}),transact(){},URL,Event:class{},setTimeout(){},clearTimeout(){},console};sandbox.window=sandbox;sandbox.dispatchEvent=()=>{};sandbox.addEventListener=()=>{};
- let script=await readFile(new URL('../app.mjs',import.meta.url),'utf8');script=script.replace(/^import .*?;\s*$/gm,'').replace('export function','function').replace("await import('./launcher.mjs?v=10');",'');vm.runInNewContext(script,sandbox);
+ let script=await readFile(new URL('../app.mjs',import.meta.url),'utf8');script=script.replace(/^import .*?;\s*$/gm,'').replace('export function','function').replace("await import('./launcher.mjs?v=13');",'');vm.runInNewContext(script,sandbox);
  const buttons=()=>get('#game-menu').children.filter(e=>e.className==='game');assert.equal(buttons().length,39);assert.equal(get('#game-menu').children.filter(e=>e.className==='menu-group').length,6);assert.equal(sandbox.jam.selectedGame().id,'s1');const initialButton=buttons()[0];buttons()[1].onclick();assert.equal(buttons()[0],initialButton);
  get('#platform-filter').value='Game Gear';get('#platform-filter').onchange();assert.equal(buttons().length,12);assert.equal(get('#game-menu').children[0].textContent,'Game Gear · 12');
  get('#game-search').value='drift';get('#game-search').oninput();assert.equal(buttons().length,2);buttons()[1].onclick();assert.equal(sandbox.jam.selectedGame().id,'gg-drift2');
@@ -80,6 +80,7 @@ test('hosted returns close directly; native returns wait for the correct save ac
  const sandbox={document,HOSTED,launchPlan,createControlBar,controlsSummary,parseBindingRows,controlRows,readSetting:async()=>null,writeSetting:async()=>{},location:{origin:'https://jam.example'},setTimeout:()=>1,clearTimeout(){},confirm:()=>true};sandbox.createControlBar=()=>({setAudio(){},setBindings(){},setMessage(){}});sandbox.window=sandbox;sandbox.jam={selectedGame:()=>selected,filesFor:()=>[{game:'s1',name:'Data.rsdk'}],openImport(){}};sandbox.addEventListener=(type,fn)=>listeners.set(type,fn);
  let code=await readFile(new URL('../launcher.mjs',import.meta.url),'utf8');code=code.replace(/^import .*?;\s*$/gm,'').replace(/const engines=await fetch[^;]+;/,"const engines={s1:{kind:'emscripten-legacy'}};");vm.runInNewContext(code,sandbox);
  get('#start-game').onclick();let frame=get('#player-frame').children.at(-1);assert.equal(frame.src,HOSTED.s3.url);get('#return-menu').onclick();assert.equal(frame.removed,true);
+ selected=GAME_BY_ID.mania;listeners.get('jam-selection')();get('#start-game').onclick();frame=get('#player-frame').children.at(-1);assert.equal(frame.src,HOSTED.mania.url);assert.equal(frame.title,'Sonic Mania');assert.match(frame.allow,/fullscreen/);assert.match(frame.attributes.sandbox,/allow-scripts/);get('#return-menu').onclick();assert.equal(frame.removed,true);assert.equal(frame.sent,undefined);
  selected=GAME_BY_ID.s1;listeners.get('jam-selection')();get('#start-game').onclick();frame=get('#player-frame').children.at(-1);get('#return-menu').onclick();assert.equal(frame.sent[0].type,'jam-close');assert.equal(frame.removed,undefined);
  listeners.get('message')({origin:'https://wrong.example',source:frame.contentWindow,data:{type:'jam-closed'}});assert.equal(frame.removed,undefined);
  listeners.get('message')({origin:'https://jam.example',source:frame.contentWindow,data:{type:'jam-closed'}});assert.equal(frame.removed,true);
@@ -95,7 +96,7 @@ test('identified imports are committed to the existing store and restored on rel
  const native={key:'s1/Data.rsdk',game:'s1',name:'Data.rsdk',size:10,added:0,blob:new Blob(['native'])};
  const stores={files:new Map([[native.key,native]]),settings:new Map()};
  const database={close(){},transaction(name){const tx={objectStore(){const map=stores[name],request=result=>{queueMicrotask(()=>tx.oncomplete?.());return {result}};return {get:key=>request(map.get(key)),getAll:()=>request([...map.values()]),add:value=>{map.set(value.key,value);return request(value.key)},put:(value,key)=>{map.set(key,value);return request(key)},delete:key=>{map.delete(key);return request(undefined)}}}};return tx}};
- const source=(await readFile(new URL('../app.mjs',import.meta.url),'utf8')).replace(/^import .*?;\s*$/gm,'').replace('export function','function').replace("await import('./launcher.mjs?v=10');",'');
+ const source=(await readFile(new URL('../app.mjs',import.meta.url),'utf8')).replace(/^import .*?;\s*$/gm,'').replace('export function','function').replace("await import('./launcher.mjs?v=13');",'');
  const start=()=>{const {get,document}=dom(),sandbox={document,createMotion:motionStub,createArtworkUI:artworkStub,location:{href:'https://jam.example/project/'},navigator:{},GAMES,GAME_BY_ID,GROUPS,SYSTEMS,identifyRom:async()=>({sha1:a,name:'Sonic Advance (Japan)',data:new Uint8Array([0,1,2,3])}),resetDatabaseCache,openDB:async()=>database,transact,URL,Blob,Event:class{},setTimeout(){},clearTimeout(){},console};sandbox.window=sandbox;sandbox.dispatchEvent=()=>{};sandbox.addEventListener=()=>{};vm.runInNewContext(source,sandbox);return {get,sandbox}};
  const first=start();await new Promise(resolve=>setImmediate(resolve));first.get('#files-game').value='gba-advance';first.get('#files-game').onchange();
  await first.get('#file-input').onchange({target:{files:[{name:'Japanese edition.gba',size:4}]}});

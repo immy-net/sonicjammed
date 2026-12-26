@@ -19,7 +19,7 @@ published default so the full cover stays visible. If you send higher-resolution
 | Sonic CD | Sonic CD (2011) |
 | Sonic 3 A.I.R. | Sonic 3 A.I.R. |
 | Sonic 4 Episode I | Sonic 4 Episode I |
-| Sonic Mania Plus | Sonic Mania (engine remains pending) |
+| Sonic Mania Plus | Sonic Mania (hosted web port) |
 | Sonic 1, Mega Drive cover | Mega Drive Sonic 1 |
 | Sonic 2, Mega Drive cover | Mega Drive Sonic 2 |
 | Sonic 3 | Mega Drive Sonic 3 |
@@ -55,8 +55,7 @@ records original upload filenames, image hashes, output filenames and game IDs.
 
 All 39 entries have supplied cover artwork. There are 31 unique images, with
 shared covers across console editions as listed above. Sonic Drift and Sonic
-Drift 2 each use their own cover. Artwork availability does not change engine
-availability: Mania integration remains pending.
+Drift 2 each use their own cover. Mania now opens the supplied hosted browser port.
 
 ## Add personal artwork inside the collection
 

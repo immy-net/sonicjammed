@@ -1,10 +1,18 @@
-export function controlRows(game,bindings=[]){
- if(game.kind==='native')return [['Move','↑ ↓ ← →'],['Jump / action','Z / X / Space'],['Start / pause','Enter'],['Suspend','Esc'],['Save / exit','Return to menu']];
+export function defaultBindings(game){
+ const map={Up:'↑',Down:'↓',Left:'←',Right:'→',Start:'Enter',Select:'Right Shift',A:'A',B:'S',X:'D',Y:'Z',L:'Q',R:'E'};
+ if(game.system==='md')Object.assign(map,{Y:'A',B:'S',A:'D',X:'Z'});
+ if(['sms','gg','ngp'].includes(game.system))Object.assign(map,{B:'A',A:'S',Y:'D',X:'Z'});
+ return Object.entries(map).map(([action,key])=>({action,key}));
+}
+export function controlRows(game,bindings=defaultBindings(game)){
+ if(game.kind==='native')return [['Move','↑ ↓ ← →'],['Jump / action','A / S / D / Z'],['Start / pause','Enter'],['Save / exit','Return to menu']];
  if(game.id==='s3')return [['Move','↑ ↓ ← →'],['Jump / ability','Q / A / S / D'],['Start / pause','Enter'],['Special','W'],['Save','In game']];
+ if(game.id==='mania')return [['Move','In-game controls'],['Jump / action','In-game controls'],['Start / pause','In-game controls'],['Save','In game']];
  if(game.id==='s4')return [['Move','Help & Options'],['Jump / homing','Help & Options'],['Menus','Mouse / game controls'],['Save','In game']];
  const map=Object.fromEntries(bindings.map(r=>[r.action,r.key]));
  const directions=['Up','Down','Left','Right'].filter(k=>map[k]).map(k=>map[k]).join(' / ');
- const buttons=(game.system==='gba'?['A','B','L','R']:game.system==='ngp'?['A','B']:['A','B','Y']).filter(k=>map[k]).map(k=>k+'='+map[k]).join(' · ');
+ const buttonNames=game.system==='md'?[['A','Y'],['B','B'],['C','A']]:game.system==='gba'?[['A','A'],['B','B'],['L','L'],['R','R']]:[['1','B'],['2','A']];
+ const buttons=buttonNames.filter(([,key])=>map[key]).map(([label,key])=>label+'='+map[key]).join(' · ');
  return [['Move',directions||'View controls'],['Actions',buttons||'View controls'],['Start / pause',map.Start||'View controls'],['Save','Saves / States menu']];
 }
 export function controlsSummary(game){return controlRows(game).map(([label,key])=>label+': '+key).join(' · ')}
@@ -26,7 +34,8 @@ export function createControlBar(container,game,{onAudio,onControls,onPause,open
  const actions=document.createElement('div');actions.className='control-actions';
  const button=(label,action)=>{const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent=label;b.onclick=action;actions.append(b);return b};
  button('CONTROLS',onControls);button(game.kind==='hosted'?'AUDIO HELP':'ENABLE AUDIO',onAudio);
- if(game.kind==='native'||game.kind==='rom')button('PAUSE / RESUME',onPause);
+ const pauseButton=game.kind==='native'||game.kind==='rom'?button('PAUSE / RESUME',onPause):null;
+ if(pauseButton){pauseButton.disabled=true;pauseButton.title='Available when the engine exposes a safe pause API. Enter pauses in-game.'}
  if(openURL){const link=document.createElement('a');link.href=openURL;link.target='_blank';link.rel='noopener noreferrer';link.textContent='OPEN SEPARATELY ↗';actions.append(link)}
  const status=document.createElement('p');status.className='player-audio-status';status.setAttribute('role','status');status.setAttribute('aria-live','polite');
  status.textContent=game.kind==='hosted'?'Sound: click inside the game after it loads.':'Sound: start the game, then click its screen or Enable audio.';
@@ -34,6 +43,7 @@ export function createControlBar(container,game,{onAudio,onControls,onPause,open
  return {
   setAudio(value){const labels={waiting:'Sound: start the game first.',running:'Audio engine running · If silent, check game volume and browser tab mute.',blocked:'Sound blocked · Use Enable audio; if needed, click the in-screen audio button.',paused:'Sound paused with the player.',closed:'Audio device closed · Restart this player.',error:'Sound could not resume · Click inside the game and retry.'};status.textContent=labels[value?.state]||'Sound: click inside the game to enable audio.'},
   setMessage(text){status.textContent=text},
+  setPause(value){if(pauseButton){pauseButton.disabled=!value?.available;pauseButton.textContent=value?.paused?'RESUME':'PAUSE';pauseButton.setAttribute('aria-pressed',String(!!value?.paused))}},
   setBindings(bindings){const rows=controlRows(game,bindings);rows.forEach(([label,value],i)=>{if(fields[i]){fields[i].name.textContent=label;fields[i].key.textContent=value}})},
  };
 }

@@ -11,6 +11,9 @@ The hosted ports were explicitly selected by the user:
 - Sonic 4 Episode I web port, WamWooWam:
   https://wamwoowam.co.uk/sonic4/
 
+- Sonic Mania hosted browser port, user-selected URL:
+  https://ugbontop.github.io/Sonic-Mania-InYourBrowser/
+
 WebRetro (BinBashBanana; MIT frontend; emulator cores have their own licenses):
 https://github.com/BinBashBanana/webretro
 
