@@ -1,0 +1,141 @@
+{
+  "format": "sonic-jammed-cd-cutscenes-v1",
+  "files": [
+    {
+      "file": "Opening.mp4",
+      "sourceBytes": 19458448,
+      "bytes": 4622708,
+      "duration": 91.233333,
+      "width": 480,
+      "height": 360,
+      "sourceSha256": "f0848deb69f81de5c9cb179f5dfd6fedc6c0bfc173fb0847b7addb03a6e7d760",
+      "sha256": "a357e19fb856c896e36784b1fa14fb19201048e5640ac28c270614652c8bb9dd",
+      "inputLoudness": {
+        "input_i": "-13.23",
+        "input_tp": "0.04",
+        "input_lra": "5.40",
+        "input_thresh": "-23.46",
+        "output_i": "-17.18",
+        "output_tp": "-3.23",
+        "output_lra": "3.20",
+        "output_thresh": "-27.24",
+        "normalization_type": "dynamic",
+        "target_offset": "-0.82"
+      }
+    },
+    {
+      "file": "OpeningUS.mp4",
+      "sourceBytes": 19846939,
+      "bytes": 4625326,
+      "duration": 91.166667,
+      "width": 480,
+      "height": 360,
+      "sourceSha256": "7a1bb58b75d016b9f8e9222212f688d0aa132258cda05a41c212f6a09423efdd",
+      "sha256": "8cec1c565c77614232f1b70040271f34ea500b70db95e333453c392b609ea4ba",
+      "inputLoudness": {
+        "input_i": "-13.32",
+        "input_tp": "-0.17",
+        "input_lra": "7.20",
+        "input_thresh": "-23.76",
+        "output_i": "-16.35",
+        "output_tp": "-2.00",
+        "output_lra": "4.00",
+        "output_thresh": "-26.51",
+        "normalization_type": "dynamic",
+        "target_offset": "-1.65"
+      }
+    },
+    {
+      "file": "Good_Ending.mp4",
+      "sourceBytes": 32146654,
+      "bytes": 8918380,
+      "duration": 224.0,
+      "width": 480,
+      "height": 360,
+      "sourceSha256": "4df3f441a2c7a3a7b978c24e65e0fe5e111db5c982984b3eb82663b86bc15ce2",
+      "sha256": "402030b4ce5560cb1982e846b2d5ff42928eca68e47ccd80dc65a9984bb793a9",
+      "inputLoudness": {
+        "input_i": "-11.64",
+        "input_tp": "1.82",
+        "input_lra": "8.90",
+        "input_thresh": "-22.01",
+        "output_i": "-16.35",
+        "output_tp": "-2.00",
+        "output_lra": "7.60",
+        "output_thresh": "-26.62",
+        "normalization_type": "dynamic",
+        "target_offset": "-1.65"
+      }
+    },
+    {
+      "file": "Good_EndingUS.mp4",
+      "sourceBytes": 46950242,
+      "bytes": 8841224,
+      "duration": 224.0,
+      "width": 480,
+      "height": 360,
+      "sourceSha256": "7b48e9ea376296aaa349dccad71e067afc59bc67bf04aa9f1e5f3ed50b57fac8",
+      "sha256": "707a33c84583a35da2f29e2726f2d493c5f09feab6fee77688b3d0585a2a9743",
+      "inputLoudness": {
+        "input_i": "-14.90",
+        "input_tp": "-0.13",
+        "input_lra": "6.70",
+        "input_thresh": "-24.96",
+        "output_i": "-17.15",
+        "output_tp": "-2.39",
+        "output_lra": "6.90",
+        "output_thresh": "-27.20",
+        "normalization_type": "dynamic",
+        "target_offset": "-0.85"
+      }
+    },
+    {
+      "file": "Bad_Ending.mp4",
+      "sourceBytes": 31264406,
+      "bytes": 8651702,
+      "duration": 216.0,
+      "width": 480,
+      "height": 360,
+      "sourceSha256": "7b2b3aeb25e67cf33b8c9a0c3f47d9388e771256d607f04e1345e6b4c3a54fc0",
+      "sha256": "ed10bd76f5bb568219b45b47a5acd7c15586e737301ce26271362110899d861a",
+      "inputLoudness": {
+        "input_i": "-11.52",
+        "input_tp": "1.82",
+        "input_lra": "8.90",
+        "input_thresh": "-21.97",
+        "output_i": "-16.20",
+        "output_tp": "-2.00",
+        "output_lra": "7.00",
+        "output_thresh": "-26.53",
+        "normalization_type": "dynamic",
+        "target_offset": "-1.80"
+      }
+    },
+    {
+      "file": "Bad_EndingUS.mp4",
+      "sourceBytes": 45885067,
+      "bytes": 8579656,
+      "duration": 216.0,
+      "width": 480,
+      "height": 360,
+      "sourceSha256": "5862c0f8f56bc88eaa387039e29b2546ccac461ee89c6fd4f197a6db5604a97d",
+      "sha256": "cbad9945809c17d91a3143a39f9abab2f208bf5ae3cbcaa79d87c53663c3fd30",
+      "inputLoudness": {
+        "input_i": "-14.93",
+        "input_tp": "-0.13",
+        "input_lra": "6.70",
+        "input_thresh": "-24.96",
+        "output_i": "-17.15",
+        "output_tp": "-2.39",
+        "output_lra": "6.80",
+        "output_thresh": "-27.16",
+        "normalization_type": "dynamic",
+        "target_offset": "-0.85"
+      }
+    }
+  ],
+  "sourceBytes": 195551756,
+  "bytes": 44238996,
+  "video": "480x360, 4:3, source frame rate, H.264 Main/yuv420p, CRF 28 animation, fast-start MP4",
+  "audio": "AAC stereo 96 kb/s, 44.1 kHz, two-pass loudness target -18 LUFS / -2 dBTP"
+}

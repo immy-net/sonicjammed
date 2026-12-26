@@ -1,0 +1,38 @@
+[
+  {
+    "file": "OpeningUS.mp4",
+    "integratedLUFS": -17.9,
+    "truePeakDBTP": -4.65,
+    "loudnessRangeLU": 7.2
+  },
+  {
+    "file": "Opening.mp4",
+    "integratedLUFS": -17.92,
+    "truePeakDBTP": -4.7,
+    "loudnessRangeLU": 5.4
+  },
+  {
+    "file": "Bad_Ending.mp4",
+    "integratedLUFS": -17.84,
+    "truePeakDBTP": -2.72,
+    "loudnessRangeLU": 8.9
+  },
+  {
+    "file": "Good_Ending.mp4",
+    "integratedLUFS": -17.83,
+    "truePeakDBTP": -2.12,
+    "loudnessRangeLU": 8.9
+  },
+  {
+    "file": "Good_EndingUS.mp4",
+    "integratedLUFS": -17.92,
+    "truePeakDBTP": -2.83,
+    "loudnessRangeLU": 6.5
+  },
+  {
+    "file": "Bad_EndingUS.mp4",
+    "integratedLUFS": -17.92,
+    "truePeakDBTP": -2.32,
+    "loudnessRangeLU": 6.5
+  }
+]

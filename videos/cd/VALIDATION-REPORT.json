@@ -1,0 +1,50 @@
+[
+  {
+    "file": "Opening.mp4",
+    "decode": "passed",
+    "duration": 91.233333,
+    "videoFrames": "2737",
+    "videoBitrate": "300804",
+    "audioBitrate": "96374"
+  },
+  {
+    "file": "OpeningUS.mp4",
+    "decode": "passed",
+    "duration": 91.166667,
+    "videoFrames": "2735",
+    "videoBitrate": "299946",
+    "audioBitrate": "97759"
+  },
+  {
+    "file": "Good_Ending.mp4",
+    "decode": "passed",
+    "duration": 224.0,
+    "videoFrames": "6720",
+    "videoBitrate": "212245",
+    "audioBitrate": "97883"
+  },
+  {
+    "file": "Good_EndingUS.mp4",
+    "decode": "passed",
+    "duration": 224.0,
+    "videoFrames": "6720",
+    "videoBitrate": "211659",
+    "audioBitrate": "95693"
+  },
+  {
+    "file": "Bad_Ending.mp4",
+    "decode": "passed",
+    "duration": 216.0,
+    "videoFrames": "6480",
+    "videoBitrate": "213785",
+    "audioBitrate": "98291"
+  },
+  {
+    "file": "Bad_EndingUS.mp4",
+    "decode": "passed",
+    "duration": 216.0,
+    "videoFrames": "6480",
+    "videoBitrate": "211752",
+    "audioBitrate": "97622"
+  }
+]
