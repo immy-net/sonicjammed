@@ -1,11 +1,11 @@
 {
-  "build": "13-mania-hosted-integration",
-  "delivery": "Update overlay for the existing dark-controls Pages build. Native engine files are retained in the repository.",
+  "build": "14-experimental-supplied-native-engines-and-persisted-keyboard",
+  "delivery": "Pages update including user-supplied native engine JavaScript/WASM under vendor/native-v14. Game data is excluded. Older native player files are retained in the repository for previous-save access.",
   "catalogue_entries": 39,
   "cartridge_entries": 33,
   "regions": "All database-listed regions and revisions of the supported titles; no country restriction.",
   "checks": {
-    "node_tests_passed": 55,
+    "node_tests_passed": 66,
     "first_party_javascript_syntax": "passed",
     "roms_rsdk_and_audio_included": false,
     "cover_artwork_included": true
@@ -23,7 +23,10 @@
     "Simulated WebGL default framebuffer, render targets and DPR mismatch",
     "Explicit engine pause/resume calls without DOM clicks",
     "WebRetro default-binding fixtures with preserved custom settings",
-    "Mania launch enabled without imports and hosted close without native save messages"
+    "Mania launch enabled without imports and hosted close without native save messages",
+    "Exact release WASM/JS using uploaded game archives and SDL sound-effect output probes",
+    "First-use, reload, custom-edit, reset and per-console/path keyboard storage scenarios",
+    "Native save-path filtering and settings profile preservation"
   ],
   "not_verified": [
     "Live hosted iframe framing and storage policies",
@@ -36,7 +39,10 @@
     "Audible playback after the Build 12 audio changes",
     "CD high-DPI rendering against the installed native engine",
     "Live upstream default-binding object shape and Chrome advice modal styling",
-    "Live Mania iframe gameplay, framing, third-party storage and actual keyboard mappings"
+    "Live Mania iframe gameplay, framing, third-party storage and actual keyboard mappings",
+    "Full browser graphics, audible music/gameplay or input with the supplied native engines",
+    "Automatic legacy native-save migration",
+    "Live upstream WebRetro key-storage schema on the deployed site"
   ],
   "base_files_retained": [
     "engines.json",
@@ -83,7 +89,14 @@
     "WebRetro default initializer adaptation with saved custom binding priority",
     "Narrow Chrome-performance advice filtering",
     "Player diagnostic report export with no ROM/audio bytes",
-    "Existing Mania entry launches the user-provided hosted URL with controls/audio help and separate-tab fallback"
+    "Existing Mania entry launches the user-provided hosted URL with controls/audio help and separate-tab fallback",
+    "New native player directly configures the supplied SDL2 engine and audio device",
+    "Native canvas remains hidden until startup; engine-owned native-resolution buffer is fitted with CSS",
+    "CD engine reports device pixel ratio 1 and is scheduled at 60Hz independent of display refresh",
+    "All three native titles are visibly experimental",
+    "WebRetro keyboard values are migrated once into per-project, per-console storage; subsequent custom edits survive reload",
+    "Native data selector accepts supplied index.data and chooses the newest imported archive",
+    "Native saves use a new snapshot store with export/restore; old databases remain intact"
   ],
   "artwork": {
     "bundled_user_images": 31,
@@ -114,5 +127,18 @@
     ],
     "source": "Locally bundled WOFF files",
     "license": "fonts/OFL-Inter.txt"
+  },
+  "native_engines": {
+    "source": "User-provided WASM archives",
+    "manifest": "native-engines.json",
+    "experimental": [
+      "s1",
+      "s2",
+      "cd"
+    ],
+    "archive_loader": "Local browser import, including supplied single-file index.data bundles",
+    "save_store": "native-state-v14:<game> in existing settings database",
+    "legacy_save_migration": "Not confirmed; old databases/files are retained and previous player is linked",
+    "audio_probe": "NATIVE-ENGINE-AUDIT.json; non-zero sound effects for all 3 cores, mocked graphics"
   }
 }

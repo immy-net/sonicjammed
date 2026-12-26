@@ -48,3 +48,9 @@ without alteration; no new game artwork or music was generated.
 Interface typography: Inter, by Rasmus Andersson and contributors, distributed
 under the SIL Open Font License 1.1. Regular and Bold are bundled as WOFF files.
 The full copyright and license notice is in fonts/OFL-Inter.txt.
+
+Native Build 14 engines are derived from the three WASM packages uploaded by the
+user. Their Emscripten JavaScript notices are retained. Additive WASM exports
+provide audio/save APIs, and DWARF debug sections are stripped. Original engine
+authorship remains with its authors. The uploaded index.data game archives are
+used only for local testing and are not included in this site update.

@@ -1,0 +1,59 @@
+{
+  "build": 14,
+  "source": "User-supplied Sonic 1, Sonic 2 and Sonic CD WASM ZIP files",
+  "method": "Exact release WASM and JavaScript in a controlled Node runtime; WebGL is mocked. SDL audio is explicitly initialised, then sound effect 0 is requested and PCM buffers are measured. No speaker or real browser is used.",
+  "not_proven": [
+    "Full browser graphics or input",
+    "Complete in-game audio/music playback",
+    "Audibility on the user device"
+  ],
+  "data_bundled_in_site_update": false,
+  "games": {
+    "s1": {
+      "archive_bytes": 38197592,
+      "archive_is_single_packaged_Data_rsdk": true,
+      "sample_callbacks": 360,
+      "nonzero_sample_values": 38200,
+      "peak_amplitude": 0.20001220703125,
+      "probe_errors": [],
+      "graphics_warnings": [
+        "emscripten_set_main_loop_timing: Cannot set timing mode for main loop since a main loop does not exist! Call emscripten_set_main_loop first to set one up."
+      ],
+      "result": "non-zero sound-effect samples observed"
+    },
+    "s2": {
+      "archive_bytes": 46736131,
+      "archive_is_single_packaged_Data_rsdk": true,
+      "sample_callbacks": 360,
+      "nonzero_sample_values": 38246,
+      "peak_amplitude": 0.276611328125,
+      "probe_errors": [],
+      "graphics_warnings": [
+        "emscripten_set_main_loop_timing: Cannot set timing mode for main loop since a main loop does not exist! Call emscripten_set_main_loop first to set one up."
+      ],
+      "result": "non-zero sound-effect samples observed"
+    },
+    "cd": {
+      "archive_bytes": 78711043,
+      "archive_is_single_packaged_Data_rsdk": true,
+      "sample_callbacks": 360,
+      "nonzero_sample_values": 1272695,
+      "peak_amplitude": 0.999969482421875,
+      "probe_errors": [],
+      "graphics_warnings": [
+        "LIBGL: Initialising gl4es",
+        "LIBGL: v1.1.5 built on Jan  9 2023 22:36:21",
+        "LIBGL: Using GLES 2.0 backend",
+        "LIBGL: Hardware test disabled, nothing activated...",
+        "LIBGL: Targeting OpenGL 2.1",
+        "LIBGL: Not forcing NPOT support",
+        "LIBGL: Not trying to batch small subsequent glDrawXXXX",
+        "LIBGL: try to use VBO",
+        "LIBGL: Force texture for Attachment color0 on FBO",
+        "LIBGL: Hack to trigger a SwapBuffers when a Full Framebuffer Blit on default FBO is done",
+        "LIBGL: Current folder is:/"
+      ],
+      "result": "non-zero sound-effect samples observed"
+    }
+  }
+}

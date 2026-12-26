@@ -1,12 +1,12 @@
 import {readSetting,writeSetting} from './rom-store.mjs';
-import {HOSTED} from './collection.mjs?v=13';
-import {launchPlan} from './launch-plan.mjs?v=13';
-import {createControlBar,controlsSummary,parseBindingRows,controlRows} from './player-controls.mjs?v=13';
+import {HOSTED} from './collection.mjs?v=14';
+import {launchPlan} from './launch-plan.mjs?v=14';
+import {createControlBar,controlsSummary,parseBindingRows,controlRows} from './player-controls.mjs?v=14';
 const $=s=>document.querySelector(s);
-const engines=await fetch('./engines.json',{cache:'no-store'}).then(r=>r.ok?r.json():{}).catch(()=>({}));
+const engines=await fetch('./native-engines.json?v=14',{cache:'no-store'}).then(r=>r.ok?r.json():{}).catch(()=>({}));
 let frame=null,active=null,activeGame=null,bar=null,closing=false,closeTimer=null;
 const start=$('#start-game'),state=$('#engine-state');
-function update(){const g=window.jam?.selectedGame(),plan=launchPlan(g?.id,window.jam?.filesFor(g?.id)||[],engines);start.disabled=!plan.enabled||!!frame;start.textContent=plan.label;$('#game-controls').textContent=g&&plan.enabled?controlsSummary(g):'BROWSER ENGINE NOT CONNECTED';state.textContent=g?.kind==='rom'?'WEBRETRO · LOCAL ROM':g?.kind==='hosted'?'HOSTED WEB PORT':g?.kind==='native'&&plan.enabled?'BROWSER ENGINE INCLUDED':'BROWSER ENGINE NOT CONNECTED'}
+function update(){const g=window.jam?.selectedGame(),plan=launchPlan(g?.id,window.jam?.filesFor(g?.id)||[],engines);start.disabled=!plan.enabled||!!frame;start.textContent=plan.label;$('#game-controls').textContent=g&&plan.enabled?controlsSummary(g):'BROWSER ENGINE NOT CONNECTED';state.textContent=g?.kind==='rom'?'WEBRETRO · LOCAL ROM':g?.kind==='hosted'?'HOSTED WEB PORT':g?.kind==='native'&&plan.enabled?'EXPERIMENTAL NATIVE WASM':'BROWSER ENGINE NOT CONNECTED'}
 window.addEventListener('jam-selection',update);
 function help(kind){
  const dialog=$('#player-help'),content=$('#player-help-content');content.replaceChildren();
@@ -50,11 +50,10 @@ async function pause(){
 start.onclick=()=>{
  const g=window.jam.selectedGame();if(!g||frame)return;const plan=launchPlan(g.id,window.jam.filesFor(g.id),engines);if(!plan.enabled)return;if(plan.import){window.jam.openImport();return}
  active=plan;activeGame=g;$('#player-title').textContent=g.name;frame=document.createElement('iframe');frame.title=g.name;frame.allow='autoplay; fullscreen; gamepad';frame.referrerPolicy='no-referrer';
- if(['s1','s2'].includes(g.id)){const Audio=window.AudioContext||window.webkitAudioContext;if(typeof Audio==='function')try{const context=new Audio({sampleRate:44100,latencyHint:'interactive'});window.jamAudioLease={game:g.id,owner:null,context};void context.resume().catch(()=>{})}catch{}}
  if(plan.kind==='hosted')frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-pointer-lock allow-downloads allow-forms allow-popups');frame.src=plan.url;
  bar=createControlBar($('#player-controls'),g,{onAudio:enableAudio,onControls:showControls,onPause:pause,openURL:HOSTED[g.id]?.url});
- if(plan.kind==='webretro'){const launched=frame;readSetting('control-bindings-v12:'+g.core).then(rows=>{if(frame===launched&&Array.isArray(rows))bar?.setBindings(rows)}).catch(()=>{})}
- document.body.classList.add('game-is-running');window.dispatchEvent?.(new Event('jam-player-state'));$('#player-frame').append(frame);if(window.jamAudioLease?.game===g.id)window.jamAudioLease.owner=frame.contentWindow;$('#player').hidden=false;$('#return-menu').focus();update();
+ if(plan.kind==='webretro'){const launched=frame;readSetting('control-bindings-v14:'+g.system).then(rows=>{if(frame===launched&&Array.isArray(rows))bar?.setBindings(rows)}).catch(()=>{})}
+ document.body.classList.add('game-is-running');window.dispatchEvent?.(new Event('jam-player-state'));$('#player-frame').append(frame);$('#player').hidden=false;$('#return-menu').focus();update();
 };
 function removeFrame(){document.body.classList.remove('game-is-running');window.dispatchEvent?.(new Event('jam-player-state'));clearTimeout(closeTimer);frame?.remove();const lease=window.jamAudioLease;window.jamAudioLease=null;if(lease?.context?.state!=='closed')void lease?.context?.close?.().catch(()=>{});frame=null;active=null;activeGame=null;bar=null;closing=false;$('#player').hidden=true;$('#player-help').close();$('#player-controls').replaceChildren();$('#return-menu').disabled=false;$('#force-exit').hidden=true;$('#return-menu').textContent='RETURN TO MENU';update();start.focus()}
 $('#return-menu').onclick=()=>{
@@ -67,7 +66,7 @@ window.addEventListener('message',e=>{
  if(e.data?.type==='jam-player-status'){bar?.setPause?.(e.data.status);return}
  if(e.data?.type==='jam-keyboard-status'&&active?.kind==='webretro'&&!e.data.configured){bar?.setBindings([]);bar?.setMessage('This WebRetro version did not expose its default-key configuration. Use Controls → Keybinds to inspect the current keys.');return}
  if(e.data?.type==='jam-audio-status'&&active?.kind!=='hosted'){bar?.setAudio(e.data.status);return}
- if(e.data?.type==='jam-control-bindings'&&active?.kind==='webretro'&&Array.isArray(e.data.rows)){const bindings=parseBindingRows(e.data.rows);if(bindings.length){bar?.setBindings(bindings);void writeSetting('control-bindings-v12:'+activeGame.core,bindings).catch(()=>{})}return}
+ if(e.data?.type==='jam-control-bindings'&&active?.kind==='webretro'&&Array.isArray(e.data.rows)){const bindings=parseBindingRows(e.data.rows);if(bindings.length){bar?.setBindings(bindings);void writeSetting('control-bindings-v14:'+activeGame.system,bindings).catch(()=>{})}return}
  if(active?.kind!=='native')return;
  if(e.data?.type==='jam-closed')removeFrame();
  if(e.data?.type==='jam-close-error'){clearTimeout(closeTimer);closing=false;$('#return-menu').disabled=false;$('#return-menu').textContent='RETRY RETURN TO MENU'}

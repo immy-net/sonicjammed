@@ -1,3 +1,6 @@
+> Historical Build 12 notes. The native compatibility wrapper below is superseded
+> by the supplied-engine player in Build 14; see BUILD14-NOTES.md.
+
 # Runtime compatibility update — Build 12
 
 This is a tested code update, not a claim of verified live gameplay or audible

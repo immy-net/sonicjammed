@@ -1,8 +1,8 @@
-import {prepareWebretroScript} from './webretro-config.mjs?v=12';
+import {prepareWebretroScript} from './webretro-config.mjs?v=14';
 import {GAME_BY_ID} from './collection.mjs';
 import {readRom,readSetting,writeSetting} from './rom-store.mjs';
 import {fingerprint,fetchDatabase,matchRom} from './rom-identify.mjs';
-import {WEBRETRO_BASE,prepareWebretroHTML,stableRomName} from './webretro-host.mjs?v=12';
+import {WEBRETRO_BASE,prepareWebretroHTML,stableRomName} from './webretro-host.mjs?v=14';
 const id=new URLSearchParams(location.search).get('game'),game=GAME_BY_ID[id],status=document.querySelector('#status'),button=document.querySelector('#start');
 let rom,html;
 function fail(error){status.textContent=error.message||String(error);button.hidden=true;document.querySelector('#retry').hidden=false}
@@ -13,7 +13,7 @@ async function initialise(){
  const rows=await fetchDatabase(game.system,{readCache:readSetting,writeCache:writeSetting});matchRom(rows,record.sha1,data.length,id);
  rom=new File([data],stableRomName(game,record),{type:'application/octet-stream'});status.textContent='Loading WebRetro’s browser interface…';
  const response=await fetch(WEBRETRO_BASE+'index.html');if(!response.ok)throw Error('WebRetro could not be loaded. Check your connection and retry.');
- const page=await response.text(),baseResponse=await fetch(WEBRETRO_BASE+'assets/base.js');if(!baseResponse.ok)throw Error('WebRetro keyboard configuration could not be loaded. Retry.');const prepared=prepareWebretroScript(await baseResponse.text());const scriptURL=URL.createObjectURL(new Blob([prepared.source],{type:'text/javascript'}));html=prepareWebretroHTML(page,WEBRETRO_BASE,new URL('./webretro-bridge.js?v=12',location.href).href,scriptURL);status.textContent=record.identifiedName+'\nReady. Press START GAME.';button.hidden=false;
+ const page=await response.text(),baseResponse=await fetch(WEBRETRO_BASE+'assets/base.js');if(!baseResponse.ok)throw Error('WebRetro keyboard configuration could not be loaded. Retry.');const prepared=prepareWebretroScript(await baseResponse.text());const scriptURL=URL.createObjectURL(new Blob([prepared.source],{type:'text/javascript'}));html=prepareWebretroHTML(page,WEBRETRO_BASE,new URL('./webretro-bridge.js?v=14',location.href).href,scriptURL);status.textContent=record.identifiedName+'\nReady. Press START GAME.';button.hidden=false;
 }
 button.onclick=()=>{
  button.disabled=true;const url=new URL(location.href);url.searchParams.set('core',game.core);url.searchParams.set('nobundle','1');url.searchParams.set('noautorefocus','1');history.replaceState(null,'',url);
