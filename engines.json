@@ -1,0 +1,20 @@
+{
+  "s1": {
+    "kind": "emscripten-legacy",
+    "js": "./vendor/s1/engine.js",
+    "wasm": "./vendor/s1/index.wasm",
+    "source": "user-uploaded sonic 1.zip"
+  },
+  "s2": {
+    "kind": "emscripten-legacy",
+    "js": "./vendor/s2/engine.js",
+    "wasm": "./vendor/s2/index.wasm",
+    "source": "user-uploaded sonic 2.zip"
+  },
+  "cd": {
+    "kind": "emscripten-legacy",
+    "js": "./vendor/cd/engine.js",
+    "wasm": "./vendor/cd/index.wasm",
+    "source": "user-uploaded sonic cd.zip"
+  }
+}

@@ -1,0 +1,8 @@
+# Game data and private app packages stay local.
+*.rsdk
+*.xmf
+*.apk
+*.apkm
+*.bin
+*.data
+data/
