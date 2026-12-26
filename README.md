@@ -1,4 +1,4 @@
-# Sonic Jam — GitHub Pages edition
+# Sonic Jammed — GitHub Pages edition
 
 This folder is a static GitHub Pages site. It includes the three compiled browser
 engines, but no APKs, RSDK archives, music packs or ROMs. Game data is selected
