@@ -1,0 +1,39 @@
+export function controlRows(game,bindings=[]){
+ if(game.kind==='native')return [['Move','↑ ↓ ← →'],['Jump / action','Z / X / Space'],['Start / pause','Enter'],['Suspend','Esc'],['Save / exit','Return to menu']];
+ if(game.id==='s3')return [['Move','↑ ↓ ← →'],['Jump / ability','Q / A / S / D'],['Start / pause','Enter'],['Special','W'],['Save','In game']];
+ if(game.id==='s4')return [['Move','Help & Options'],['Jump / homing','Help & Options'],['Menus','Mouse / game controls'],['Save','In game']];
+ const map=Object.fromEntries(bindings.map(r=>[r.action,r.key]));
+ const directions=['Up','Down','Left','Right'].filter(k=>map[k]).map(k=>map[k]).join(' / ');
+ const buttons=(game.system==='gba'?['A','B','L','R']:game.system==='ngp'?['A','B']:['A','B','Y']).filter(k=>map[k]).map(k=>k+'='+map[k]).join(' · ');
+ return [['Move',directions||'View controls'],['Actions',buttons||'View controls'],['Start / pause',map.Start||'View controls'],['Save','Saves / States menu']];
+}
+export function controlsSummary(game){return controlRows(game).map(([label,key])=>label+': '+key).join(' · ')}
+export function parseBindingRows(rows){
+ const aliases={'up':'Up','down':'Down','left':'Left','right':'Right','a':'A','b':'B','x':'X','y':'Y','l':'L','r':'R','start':'Start','select':'Select','pause':'Pause','menu':'Menu','startpause':'Start','menutoggle':'Menu','pausetoggle':'Pause','lshoulder':'L','rshoulder':'R'};
+ const result=[];
+ for(const row of rows){
+  if(!Array.isArray(row)||row.length<2)continue;
+  const raw=String(row[0]);if(/player[ _-]*2|\bp2\b/i.test(raw))continue;
+  const name=raw.toLowerCase().replace(/\([^)]*\)/g,'').replace(/^input[_\s-]*/,'').replace(/player[_\s-]*1[_\s-]*|\bp1\b/,'').replace(/button|d-pad|dpad/g,'').replace(/[^a-z0-9]+/g,'').trim();
+  const action=aliases[name],key=String(row[1]).replace(/\s+/g,' ').trim();if(action&&key&&key.length<60)result.push({action,key});
+ }
+ return result;
+}
+export function createControlBar(container,game,{onAudio,onControls,onPause,openURL}={}){
+ container.replaceChildren();container.classList.add('unified-controls');
+ const legend=document.createElement('div');legend.className='control-legend';const fields=[];
+ for(const [label,value] of controlRows(game)){const item=document.createElement('span'),name=document.createElement('b'),key=document.createElement('span');item.className='control-item';name.textContent=label;key.className='control-value';key.textContent=value;item.append(name,key);legend.append(item);fields.push({name,key})}
+ const actions=document.createElement('div');actions.className='control-actions';
+ const button=(label,action)=>{const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent=label;b.onclick=action;actions.append(b);return b};
+ button('CONTROLS',onControls);button(game.kind==='hosted'?'AUDIO HELP':'ENABLE AUDIO',onAudio);
+ if(game.kind==='native'||game.kind==='rom')button('PAUSE / RESUME',onPause);
+ if(openURL){const link=document.createElement('a');link.href=openURL;link.target='_blank';link.rel='noopener noreferrer';link.textContent='OPEN SEPARATELY ↗';actions.append(link)}
+ const status=document.createElement('p');status.className='player-audio-status';status.setAttribute('role','status');status.setAttribute('aria-live','polite');
+ status.textContent=game.kind==='hosted'?'Sound: click inside the game after it loads.':'Sound: start the game, then click its screen or Enable audio.';
+ container.append(legend,actions,status);
+ return {
+  setAudio(value){const labels={waiting:'Sound: start the game first.',running:'Audio engine running · If silent, check game volume and browser tab mute.',blocked:'Sound blocked · Use Enable audio; if needed, click the in-screen audio button.',paused:'Sound paused with the player.',closed:'Audio device closed · Restart this player.',error:'Sound could not resume · Click inside the game and retry.'};status.textContent=labels[value?.state]||'Sound: click inside the game to enable audio.'},
+  setMessage(text){status.textContent=text},
+  setBindings(bindings){const rows=controlRows(game,bindings);rows.forEach(([label,value],i)=>{if(fields[i]){fields[i].name.textContent=label;fields[i].key.textContent=value}})},
+ };
+}

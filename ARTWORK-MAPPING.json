@@ -1,0 +1,356 @@
+{
+  "batch": 3,
+  "images": [
+    {
+      "upload": "image(20261226-125401).webp",
+      "asset": "artwork/sonic-1-2013.webp",
+      "games": [
+        "s1"
+      ],
+      "width": 267,
+      "height": 400,
+      "sha256": "b913ee5f4f512b14d8c0cd8e763703320323b851f44d99344c1864793f547f02",
+      "batch": 1
+    },
+    {
+      "upload": "image(20261226-125424).webp",
+      "asset": "artwork/sonic-2-2013.webp",
+      "games": [
+        "s2"
+      ],
+      "width": 267,
+      "height": 400,
+      "sha256": "98f8c99892a94e03b49ac2b754b9c9bcacae8cc62aadc6f24f6c5fc49cc6adcc",
+      "batch": 1
+    },
+    {
+      "upload": "image(20261226-125442).webp",
+      "asset": "artwork/sonic-cd.webp",
+      "games": [
+        "cd"
+      ],
+      "width": 267,
+      "height": 400,
+      "sha256": "94a2c8a916eed646e11b6dc7259472ef2a2659ee0b843b18b21e208a884a34ea",
+      "batch": 1
+    },
+    {
+      "upload": "image(20261226-125513).webp",
+      "asset": "artwork/sonic-3-air.webp",
+      "games": [
+        "s3"
+      ],
+      "width": 267,
+      "height": 400,
+      "sha256": "ed8b2888134ec04944e16afa32d7af5fd22a6ab93e88a1b47b53e0ad123f934e",
+      "batch": 1
+    },
+    {
+      "upload": "image(20261226-125528).webp",
+      "asset": "artwork/sonic-4-episode-1.webp",
+      "games": [
+        "s4"
+      ],
+      "width": 267,
+      "height": 400,
+      "sha256": "54072839dd9e6cbaa65f4d3bd957fdf5ecebae98cc9bef304a976ddd223824a5",
+      "batch": 1
+    },
+    {
+      "upload": "image(20261226-125543).webp",
+      "asset": "artwork/sonic-mania-plus.webp",
+      "games": [
+        "mania"
+      ],
+      "width": 267,
+      "height": 400,
+      "sha256": "e1214f3495655afcc508bc049c7851a7a18496c17665594f82c593308d3466d5",
+      "batch": 1
+    },
+    {
+      "upload": "image(20261226-125636).webp",
+      "asset": "artwork/sonic-1-mega-drive.webp",
+      "games": [
+        "md-sonic1"
+      ],
+      "width": 267,
+      "height": 400,
+      "sha256": "029fe229c261b68859e4aca89732eda6c3eb4138db04b0f81eab44ae3a5c6b84",
+      "batch": 1
+    },
+    {
+      "upload": "image(20261226-125651).webp",
+      "asset": "artwork/sonic-2-mega-drive.webp",
+      "games": [
+        "md-sonic2"
+      ],
+      "width": 267,
+      "height": 400,
+      "sha256": "1d46c362ab05ad8a0a0dc43cce30fe18310fb4fe5afb8002d1e6ae4060d34d72",
+      "batch": 1
+    },
+    {
+      "upload": "image(20261226-125711).webp",
+      "asset": "artwork/sonic-3.webp",
+      "games": [
+        "md-sonic3"
+      ],
+      "width": 267,
+      "height": 400,
+      "sha256": "4df0da317bc55c9ab22c0dd988ac8ca3f5a86d49c5e6516ca02db4ce49127dec",
+      "batch": 1
+    },
+    {
+      "upload": "image(20261226-125840).webp",
+      "asset": "artwork/sonic-and-knuckles.webp",
+      "games": [
+        "md-knuckles"
+      ],
+      "width": 267,
+      "height": 400,
+      "sha256": "ce52aca71e89533159d0faa88c06031a88593bf43d019fa8c6e2d0685ed7501c",
+      "batch": 1
+    },
+    {
+      "upload": "image(20261226-125851).webp",
+      "asset": "artwork/sonic-3-and-knuckles.webp",
+      "games": [
+        "md-sonic3k"
+      ],
+      "width": 267,
+      "height": 400,
+      "sha256": "f9bc4c4cc373704ec5117cfb695149693ed802d8df05fa6de8b0a9b8dc4cc177",
+      "batch": 1
+    },
+    {
+      "upload": "image(20261226-125908).webp",
+      "asset": "artwork/sonic-3d-blast.webp",
+      "games": [
+        "md-3d"
+      ],
+      "width": 267,
+      "height": 400,
+      "sha256": "62b83e113015e2912e0453e063b6d65f5a445fcd5e9d9ff3a1ad0360a7077664",
+      "batch": 1
+    },
+    {
+      "upload": "image(20261226-125934).webp",
+      "asset": "artwork/sonic-spinball.webp",
+      "games": [
+        "md-spinball",
+        "sms-spinball",
+        "gg-spinball"
+      ],
+      "width": 267,
+      "height": 400,
+      "sha256": "2f16612901e983184d32b87dff337360f1813bdde795c5424df7add9f60c2b5d",
+      "batch": 1
+    },
+    {
+      "upload": "image(20261226-125958).webp",
+      "asset": "artwork/mean-bean-machine.webp",
+      "games": [
+        "md-meanbean",
+        "sms-meanbean",
+        "gg-meanbean"
+      ],
+      "width": 267,
+      "height": 400,
+      "sha256": "27ce35ea30b767d28031b3cd8e3cfced00bdacac10d7c0870e8c76b313e73256",
+      "batch": 1
+    },
+    {
+      "upload": "image(20261226-130140).webp",
+      "asset": "artwork/sonic-1-8-bit.webp",
+      "games": [
+        "sms-sonic1",
+        "gg-sonic1"
+      ],
+      "width": 267,
+      "height": 400,
+      "sha256": "be3b0493896782edfd53a3a61144786630b43527ff14e1b0755a17a2c5bc008f",
+      "batch": 1
+    },
+    {
+      "upload": "image(20261226-130154).webp",
+      "asset": "artwork/sonic-2-8-bit.webp",
+      "games": [
+        "sms-sonic2",
+        "gg-sonic2"
+      ],
+      "width": 267,
+      "height": 400,
+      "sha256": "9567855c5ede2c64ed9676e18ff4a8be8df5c51ebfec5101255e4a58da08aa6a",
+      "batch": 1
+    },
+    {
+      "upload": "image(20261226-130227).webp",
+      "asset": "artwork/sonic-chaos.webp",
+      "games": [
+        "sms-chaos",
+        "gg-chaos"
+      ],
+      "width": 267,
+      "height": 400,
+      "sha256": "f5615502799544e0cd0e1c15707ab8a829e8094ee36601002f4d8c8baad6ff63",
+      "batch": 1
+    },
+    {
+      "upload": "image(20261226-130311).webp",
+      "asset": "artwork/sonic-triple-trouble.webp",
+      "games": [
+        "gg-trouble"
+      ],
+      "width": 267,
+      "height": 400,
+      "sha256": "adff968e338b9632f5866df9d00b9eb7df81988b82c44b94f71ac8e97a116829",
+      "batch": 1
+    },
+    {
+      "upload": "image(20261226-130402).webp",
+      "asset": "artwork/sonic-blast.webp",
+      "games": [
+        "sms-blast",
+        "gg-blast"
+      ],
+      "width": 267,
+      "height": 400,
+      "sha256": "47d0cf6d85e1ac7b3ea1e6bf74fb1eb6415e3af1c09089131cf2671c7e6d0f98",
+      "batch": 1
+    },
+    {
+      "upload": "image(20261226-130442).webp",
+      "asset": "artwork/sonic-drift.webp",
+      "games": [
+        "gg-drift"
+      ],
+      "width": 267,
+      "height": 400,
+      "sha256": "4177a83f2443738d35e1d891a817cbfb717c1bd8014abf288335cebfc7acbea8",
+      "batch": 1
+    },
+    {
+      "upload": "image(20261226-130644).webp",
+      "asset": "artwork/sonic-labyrinth.webp",
+      "games": [
+        "gg-labyrinth"
+      ],
+      "width": 267,
+      "height": 400,
+      "sha256": "89f40fb9e745d4033bd0a460ec42eff74fef6d73e8945110613f1bb4a15264ca",
+      "batch": 2
+    },
+    {
+      "upload": "image(20261226-130659).webp",
+      "asset": "artwork/tails-adventure.webp",
+      "games": [
+        "gg-tails"
+      ],
+      "width": 267,
+      "height": 400,
+      "sha256": "3e10189edaa09af4f0ad4ccf2794205303d077eb3d284f56f13c979b0c2bc3a6",
+      "batch": 2
+    },
+    {
+      "upload": "image(20261226-130715).webp",
+      "asset": "artwork/tails-skypatrol.webp",
+      "games": [
+        "gg-skypatrol"
+      ],
+      "width": 267,
+      "height": 400,
+      "sha256": "0d9617d1db623e5f6c679625b3823d5078d13e1dd4547ae8f2e3229d71c0cdd0",
+      "batch": 2
+    },
+    {
+      "upload": "image(20261226-130801).webp",
+      "asset": "artwork/sonic-advance.webp",
+      "games": [
+        "gba-advance"
+      ],
+      "width": 267,
+      "height": 400,
+      "sha256": "b475535a48a4d935d7450c2d181a4f9db716e6e30be0dd79a4367225f692fd6f",
+      "batch": 2
+    },
+    {
+      "upload": "image(20261226-130811).webp",
+      "asset": "artwork/sonic-advance-2.webp",
+      "games": [
+        "gba-advance2"
+      ],
+      "width": 267,
+      "height": 400,
+      "sha256": "79f6e987cff9a8e6118ad2983779db7722450fe3876e249a9384cab23433e852",
+      "batch": 2
+    },
+    {
+      "upload": "image(20261226-130839).webp",
+      "asset": "artwork/sonic-advance-3.webp",
+      "games": [
+        "gba-advance3"
+      ],
+      "width": 267,
+      "height": 400,
+      "sha256": "4bc3c5fe46d21351c9e329122ad3f4defe0b06260840c259f1c6e0676f397034",
+      "batch": 2
+    },
+    {
+      "upload": "image(20261226-130859).webp",
+      "asset": "artwork/sonic-battle.webp",
+      "games": [
+        "gba-battle"
+      ],
+      "width": 267,
+      "height": 400,
+      "sha256": "04bd2eae063bec9db850516159bda05e4cb25badef1444c8a68f3e3026c8b760",
+      "batch": 2
+    },
+    {
+      "upload": "image(20261226-130915).webp",
+      "asset": "artwork/sonic-pinball-party.webp",
+      "games": [
+        "gba-pinball"
+      ],
+      "width": 267,
+      "height": 400,
+      "sha256": "ade0a085e4b639f942731496849b0454de2d146a6c78261213dd8576f26ab7d2",
+      "batch": 2
+    },
+    {
+      "upload": "image(20261226-130931).webp",
+      "asset": "artwork/sonic-genesis.webp",
+      "games": [
+        "gba-genesis"
+      ],
+      "width": 267,
+      "height": 400,
+      "sha256": "7a12bf597ad162585a167461cfe2efd3906b3672cff49d0733ec047ea7004ae4",
+      "batch": 2
+    },
+    {
+      "upload": "image(20261226-130958).webp",
+      "asset": "artwork/sonic-pocket-adventure.webp",
+      "games": [
+        "ngp-pocket"
+      ],
+      "width": 267,
+      "height": 400,
+      "sha256": "5ebe86029fb9397f70de05d766ce8696df134d5efbac3e5054fb2daf2fb94e85",
+      "batch": 2
+    },
+    {
+      "upload": "image(20261226-131105).webp",
+      "asset": "artwork/sonic-drift-2.webp",
+      "games": [
+        "gg-drift2"
+      ],
+      "width": 267,
+      "height": 400,
+      "sha256": "2ba0c94a3bc94bc5c90908e3dfb343cd18b99757d8f28b9a37e839c90c791ab8",
+      "batch": 3
+    }
+  ],
+  "mapped_entries": 39,
+  "remaining_game_ids": []
+}

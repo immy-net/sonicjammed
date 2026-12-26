@@ -1,0 +1,99 @@
+{
+  "build": "11b-sonic-jammed-logo",
+  "delivery": "Update overlay for the existing dark-controls Pages build. Native engine files are retained in the repository.",
+  "catalogue_entries": 39,
+  "cartridge_entries": 33,
+  "regions": "All database-listed regions and revisions of the supported titles; no country restriction.",
+  "checks": {
+    "node_tests_passed": 36,
+    "first_party_javascript_syntax": "passed",
+    "roms_rsdk_and_audio_included": false,
+    "cover_artwork_included": true
+  },
+  "tested_with": [
+    "Synthetic ROM identity/metadata fixtures",
+    "Simulated DOM and local file picker APIs",
+    "Simulated IndexedDB transaction store across reload",
+    "Native save/close message contract",
+    "Simulated AudioContext running/suspended/closed transitions",
+    "Trusted and synthetic user input events",
+    "Manual pause/hidden-tab guards and cross-origin message rejection",
+    "Bundled cover paths and source SHA-256 checksums"
+  ],
+  "not_verified": [
+    "Live hosted iframe framing and storage policies",
+    "Actual WebRetro core startup and gameplay",
+    "Live CDN identification metadata and HTML compatibility",
+    "Real browser graphics/audio",
+    "Audible Sonic 1/2 playback on the user\u2019s browser",
+    "Sonic 4 action keys (use the port Help & Options)",
+    "Real-browser visual/layout review of the refined typography and lighting"
+  ],
+  "base_files_retained": [
+    "engines.json",
+    "runner.html",
+    "runner.mjs",
+    "legacy-runtime.mjs",
+    "save-store.mjs",
+    "catalogue.mjs",
+    "imported-data.mjs",
+    "settings.mjs",
+    "fit-canvas.mjs",
+    "controls.mjs",
+    "vendor/"
+  ],
+  "runtime_sources": {
+    "air": "https://projects.sappharad.com/s3air_ios/20260328_beta/sonic3air_web.html",
+    "sonic4": "https://wamwoowam.co.uk/sonic4/",
+    "webretro": "https://cdn.jsdelivr.net/gh/BinBashBanana/webretro@master/",
+    "identification": "https://cdn.jsdelivr.net/gh/libretro/libretro-database@master/metadat/no-intro/"
+  },
+  "changes": [
+    "Shared footer on native, WebRetro and hosted players",
+    "Early audio activation hook inside Sonic 1/2 player realms",
+    "CD automatic audio behaviour retained",
+    "Explicit audio recovery without game-loop resume",
+    "Actual WebRetro binding table reflected and cached",
+    "Hosted audio help and documented/default controls",
+    "Artwork panel, local image picker and publication manifest",
+    "Focus-preserving keyed menu selection",
+    "Reduced-motion-aware menu/detail/page transitions",
+    "Animation cancellation while a game runs",
+    "Image URL cleanup and stale-image race handling",
+    "Console headings with filtered counts and 39 cover assignments",
+    "Locally bundled Inter Regular and Bold with OFL license",
+    "Upright game names, larger labels and improved line spacing",
+    "Soft selection edge, cover spotlight and visible keyboard focus",
+    "Sonic Jammed wordmark restores the earlier bold italic logo style; approved UI typography retained"
+  ],
+  "artwork": {
+    "bundled_user_images": 31,
+    "status": "All 39 entries have supplied cover artwork",
+    "personal_uploads": "Browser-local settings, separate from ROM records",
+    "published_manifest": "artwork.json",
+    "formats": [
+      "PNG",
+      "JPEG",
+      "WebP",
+      "AVIF"
+    ],
+    "mapped_entries": 39,
+    "remaining_entries": 0,
+    "received_dimensions": {
+      "width": 267,
+      "height": 400
+    },
+    "processing": "Byte-for-byte copies, no resize or recompression",
+    "mapping": "ARTWORK-MAPPING.json",
+    "remaining_game_ids": []
+  },
+  "typography": {
+    "family": "Inter",
+    "weights": [
+      400,
+      700
+    ],
+    "source": "Locally bundled WOFF files",
+    "license": "fonts/OFL-Inter.txt"
+  }
+}

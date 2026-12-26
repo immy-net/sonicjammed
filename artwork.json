@@ -1,0 +1,158 @@
+{
+  "s1": {
+    "src": "./artwork/sonic-1-2013.webp",
+    "fit": "contain"
+  },
+  "s2": {
+    "src": "./artwork/sonic-2-2013.webp",
+    "fit": "contain"
+  },
+  "cd": {
+    "src": "./artwork/sonic-cd.webp",
+    "fit": "contain"
+  },
+  "s3": {
+    "src": "./artwork/sonic-3-air.webp",
+    "fit": "contain"
+  },
+  "s4": {
+    "src": "./artwork/sonic-4-episode-1.webp",
+    "fit": "contain"
+  },
+  "mania": {
+    "src": "./artwork/sonic-mania-plus.webp",
+    "fit": "contain"
+  },
+  "md-sonic1": {
+    "src": "./artwork/sonic-1-mega-drive.webp",
+    "fit": "contain"
+  },
+  "md-sonic2": {
+    "src": "./artwork/sonic-2-mega-drive.webp",
+    "fit": "contain"
+  },
+  "md-sonic3": {
+    "src": "./artwork/sonic-3.webp",
+    "fit": "contain"
+  },
+  "md-knuckles": {
+    "src": "./artwork/sonic-and-knuckles.webp",
+    "fit": "contain"
+  },
+  "md-sonic3k": {
+    "src": "./artwork/sonic-3-and-knuckles.webp",
+    "fit": "contain"
+  },
+  "md-3d": {
+    "src": "./artwork/sonic-3d-blast.webp",
+    "fit": "contain"
+  },
+  "md-spinball": {
+    "src": "./artwork/sonic-spinball.webp",
+    "fit": "contain"
+  },
+  "sms-spinball": {
+    "src": "./artwork/sonic-spinball.webp",
+    "fit": "contain"
+  },
+  "gg-spinball": {
+    "src": "./artwork/sonic-spinball.webp",
+    "fit": "contain"
+  },
+  "md-meanbean": {
+    "src": "./artwork/mean-bean-machine.webp",
+    "fit": "contain"
+  },
+  "sms-meanbean": {
+    "src": "./artwork/mean-bean-machine.webp",
+    "fit": "contain"
+  },
+  "gg-meanbean": {
+    "src": "./artwork/mean-bean-machine.webp",
+    "fit": "contain"
+  },
+  "sms-sonic1": {
+    "src": "./artwork/sonic-1-8-bit.webp",
+    "fit": "contain"
+  },
+  "gg-sonic1": {
+    "src": "./artwork/sonic-1-8-bit.webp",
+    "fit": "contain"
+  },
+  "sms-sonic2": {
+    "src": "./artwork/sonic-2-8-bit.webp",
+    "fit": "contain"
+  },
+  "gg-sonic2": {
+    "src": "./artwork/sonic-2-8-bit.webp",
+    "fit": "contain"
+  },
+  "sms-chaos": {
+    "src": "./artwork/sonic-chaos.webp",
+    "fit": "contain"
+  },
+  "gg-chaos": {
+    "src": "./artwork/sonic-chaos.webp",
+    "fit": "contain"
+  },
+  "gg-trouble": {
+    "src": "./artwork/sonic-triple-trouble.webp",
+    "fit": "contain"
+  },
+  "sms-blast": {
+    "src": "./artwork/sonic-blast.webp",
+    "fit": "contain"
+  },
+  "gg-blast": {
+    "src": "./artwork/sonic-blast.webp",
+    "fit": "contain"
+  },
+  "gg-drift": {
+    "src": "./artwork/sonic-drift.webp",
+    "fit": "contain"
+  },
+  "gg-labyrinth": {
+    "src": "./artwork/sonic-labyrinth.webp",
+    "fit": "contain"
+  },
+  "gg-tails": {
+    "src": "./artwork/tails-adventure.webp",
+    "fit": "contain"
+  },
+  "gg-skypatrol": {
+    "src": "./artwork/tails-skypatrol.webp",
+    "fit": "contain"
+  },
+  "gba-advance": {
+    "src": "./artwork/sonic-advance.webp",
+    "fit": "contain"
+  },
+  "gba-advance2": {
+    "src": "./artwork/sonic-advance-2.webp",
+    "fit": "contain"
+  },
+  "gba-advance3": {
+    "src": "./artwork/sonic-advance-3.webp",
+    "fit": "contain"
+  },
+  "gba-battle": {
+    "src": "./artwork/sonic-battle.webp",
+    "fit": "contain"
+  },
+  "gba-pinball": {
+    "src": "./artwork/sonic-pinball-party.webp",
+    "fit": "contain"
+  },
+  "gba-genesis": {
+    "src": "./artwork/sonic-genesis.webp",
+    "fit": "contain"
+  },
+  "ngp-pocket": {
+    "src": "./artwork/sonic-pocket-adventure.webp",
+    "fit": "contain"
+  },
+  "gg-drift2": {
+    "src": "./artwork/sonic-drift-2.webp",
+    "fit": "contain"
+  }
+}
