@@ -2,7 +2,7 @@ import {prepareWebretroScript} from './webretro-config.mjs?v=14';
 import {GAME_BY_ID} from './collection.mjs';
 import {readRom,readSetting,writeSetting} from './rom-store.mjs';
 import {fingerprint,fetchDatabase,matchRom} from './rom-identify.mjs';
-import {WEBRETRO_BASE,prepareWebretroHTML,stableRomName} from './webretro-host.mjs?v=14';
+import {WEBRETRO_BASE,prepareWebretroHTML,stableRomName} from './webretro-host.mjs?v=18';
 const id=new URLSearchParams(location.search).get('game'),game=GAME_BY_ID[id],status=document.querySelector('#status'),button=document.querySelector('#start');
 let rom,html;
 function fail(error){status.textContent=error.message||String(error);button.hidden=true;document.querySelector('#retry').hidden=false}

@@ -1,0 +1,5 @@
+/* Game frames get their own untransformed, pixel-aligned stage. Menu artwork
+   effects and typography stay in the collection, outside the running player. */
+#player,#player-frame,#player-frame>iframe{transform:none!important;scale:none!important;rotate:none!important;translate:none!important;filter:none!important;backdrop-filter:none!important;perspective:none!important;animation:none!important;transition:none!important;zoom:1!important}
+#player-frame{position:relative;overflow:hidden;background:#000;padding:0;border:0;min-width:0}
+#player-frame>iframe{position:absolute;display:block;margin:0;padding:0;border:0;max-width:none;max-height:none}

@@ -1,6 +1,6 @@
 import {createMotion} from './motion.mjs';
 import {createArtworkUI} from './artwork.mjs';
-import {GAMES,GAME_BY_ID,GROUPS,SYSTEMS} from './collection.mjs?v=15';
+import {GAMES,GAME_BY_ID,GROUPS,SYSTEMS} from './collection.mjs?v=18';
 import {identifyRom,resetDatabaseCache} from './rom-identify.mjs';
 import {openDB,transact} from './rom-store.mjs';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -81,4 +81,4 @@ $('#refresh-databases').onclick=async()=>{try{for(const system of Object.keys(SY
 document.addEventListener('keydown',e=>{if($('dialog[open]')||$('#collection').hidden||!$('#player').hidden||e.altKey||e.ctrlKey||e.metaKey||e.target.matches('input,textarea,select'))return;const focused=e.target.closest('.game');if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){if(e.target.closest('button,a')&&!focused)return;e.preventDefault();moveSelection(['ArrowDown','ArrowRight'].includes(e.key)?1:-1);if(focused)$('#game-menu [aria-pressed=true]')?.focus()}if(e.key==='Enter'&&(focused||e.target===document.body)){e.preventDefault();window.jamPlay?.()}});
 window.jam={selectedGame:()=>visible().length?game():null,filesFor,openImport};choose(selected);
 openDB().then(async value=>{db=value;db.onversionchange=()=>{db.close();db=null;toast('Storage changed in another tab. Reload this page.')};$('#storage-state').textContent='LOCAL STORAGE / BEST EFFORT';try{const calm=await tx('settings','readonly',s=>s.get('reduceMotion'));$('#motion').checked=!!calm;motion.setPreference(!!calm);await refresh()}catch(e){toast(e.message)}}).catch(()=>{$('#storage-message').textContent='Browser storage is unavailable. Allow site storage to import games. Hosted ports can still be opened.';$('#storage-state').textContent='LOCAL STORAGE / UNAVAILABLE'});
-await import('./launcher.mjs?v=15');
+await import('./launcher.mjs?v=18');

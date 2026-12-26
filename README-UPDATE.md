@@ -1,8 +1,81 @@
-# Sonic Jammed display and performance update — Build 15
+# Sonic Jammed music and pixel update — Build 18
+
+The new Music tab has the supplied 2,586-track catalogue grouped into 46 game
+and soundtrack collections. Import or link local audio, shuffle a game or the
+series, build custom soundtracks, and use previous/next, seek, volume and
+**repeat one / repeat queue / repeat off**. Music continues when games open.
+Native and WebRetro players have a game mute button; hosted games use their own
+volume settings. Audio imports and music preferences stay in their own browser
+storage, separate from game imports and saves.
+
+Sonic 1/2 now present completed native frames through a physical-pixel canvas,
+using integer nearest-neighbour enlargement. All game iframes use untransformed,
+pixel-aligned outer bounds. Another website's internal canvas remains under its
+own control. The six compressed CD movies and existing game/save behaviour are
+retained. No catalogue MP3s, ROMs or RSDK archives are included.
+
+Upload the extracted files over the repository root, including the music files,
+player-viewport files, game-audio-mute.js and **vendor/native-v18/**. CD still uses
+**vendor/native-v17/cd/**. Keep older repository files and browser site data.
+The unchanged videos/cd/ folder need not be uploaded again if Build 17's movies
+are already online. Hard-refresh after Pages deploys until **BUILD 18** appears.
+
+102 regression checks pass, including the actual-engine frame callback and
+repeat modes. Controlled S1/S2 probes retain non-zero sound-effect output. Live
+browser image quality, playback and performance still need your test; native
+ports remain Experimental. See BUILD18-NOTES.md for behaviour and limits.
+
+---
+
+## Earlier release notes
+
+# Sonic Jammed Sonic CD cutscene update — Build 17
 
 This ZIP updates the dark GitHub Pages build supplied earlier in this conversation.
 It includes the frontend and the three supplied native engine code/WASM builds.
 Their bundled index.data game archives are excluded.
+
+## What changed in Build 17
+
+The six supplied CD videos are now compressed and included in **videos/cd/**
+inside this public site ZIP. Combined movie size: **195.6 MB → 44.2 MB**, a
+**77.4% reduction**. They retain the complete runtime, 4:3 shape and 30 fps at
+480x360, with browser-friendly H.264/AAC and balanced audio levels.
+
+The CD engine forwards actual opening/good-ending/bad-ending requests to browser
+video playback, including the requested JP/US version. It pauses game audio and
+the loop until playback ends or is skipped. The start screen has a preview
+selector; the shared pause/audio controls also work during movies. Each movie
+loads only when requested. There is no extra video-import step.
+
+Upload all extracted files, especially **videos/cd/**, **vendor/native-v17/cd/**
+and **native-engines.json**, over the existing repository root. Keep older
+folders and browser site data. Hard-refresh after Pages deploys to **BUILD 17**.
+The remaining native engines still live under vendor/native-v15/.
+
+89 regression checks pass; all six compressed movies decode fully. The actual
+patched WASM forwards all six names correctly in a controlled test. Live browser
+playback and natural in-game cutscene timing still need your test. See
+BUILD17-NOTES.md for instructions and limits. Native ports remain Experimental.
+
+## What changed in Build 16
+
+- Standard and Fit now use whole display-pixel magnification, with snapped
+  positioning and nearest-style filtering. Fit may leave more black border.
+- Sonic 1/2 now explicitly select their native nearest-neighbour engine mode,
+  bypassing the default smoothing route. CD retains its nearest setting.
+- Native sound effects, including rings, start at 70%. Quieter saved levels and
+  music volume are retained. The one-time adjustment preserves later edits.
+- Existing saves, imports, keys, artwork and the approved design are retained.
+  The three native ports remain Experimental. Build 15's performance fix stays.
+
+Upload all extracted files over the existing repository root. Keep the existing
+vendor folders, including **vendor/native-v15/**. Wait for Pages and hard-refresh
+until **BUILD 16** appears. Keep browser site data and the same Pages URL.
+
+79 checks pass. Controlled native probes confirm the new profile and continuing
+non-zero audio output; browser image quality and listening still need your test.
+See BUILD16-NOTES.md for the changes and NATIVE-ENGINE-AUDIT.json for evidence.
 
 ## What changed in Build 15
 
@@ -210,7 +283,8 @@ uploaded it yet. This update needs no new native engine downloads. Keeping the
 same Pages URL retains the prior browser imports. Older native-save databases
 remain intact; the Build 14 player uses its separate snapshot store described above.
 
-No ROMs, RSDK archives, Android packages or game audio are included.
+No ROMs, RSDK archives or Android packages are included. Build 17 includes the
+six compressed, user-provided CD cutscene MP4s with their supplied audio.
 
 ## Collection
 

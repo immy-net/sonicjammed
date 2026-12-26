@@ -27,7 +27,8 @@ The repository's metadata license is CC BY-SA 4.0. Cached identification rows
 retain their origin; adaptations are game-title aliases and filtering to this
 collection's supported slots. No ROM bytes are obtained from that repository.
 
-There are no game downloads in this package. Game content and game audio must
+There are no ROM/RSDK downloads in this package. Except for the supplied Build 17
+cutscenes described below, game content and game audio must
 come from the user's own selected files. The collection menu is silent.
 
 Audio activation follows the AudioContext.resume() approach documented by Chrome:
@@ -54,3 +55,8 @@ user. Their Emscripten JavaScript notices are retained. Additive WASM exports
 provide audio/save APIs, and DWARF debug sections are stripped. Original engine
 authorship remains with its authors. The uploaded index.data game archives are
 used only for local testing and are not included in this site update.
+
+Build 17 includes six Sonic CD cutscene MP4s supplied by the user. These videos
+and their audio remain the work of their original creators and rights holders.
+They are compressed and loudness-adjusted for this integration; no new music,
+shots or missing animation were generated. ROM/RSDK archives remain excluded.

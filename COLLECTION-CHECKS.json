@@ -1,14 +1,16 @@
 {
-  "build": "15-contained-native-display-and-nonblocking-frame-timing",
-  "delivery": "Pages update including supplied native engine JavaScript/WASM under vendor/native-v15. S1/S2 have a precisely scoped redundant frame-delay patch; CD WASM is unchanged. Game data is excluded. Retain older native files for previous-save access.",
+  "build": "18-music-library-and-native-pixel-presentation",
+  "delivery": "Public Pages update with local-audio Music library, catalogue metadata, native S1/S2 pixel presentation in vendor/native-v18, retained Build 17 CD bridge and six compressed supplied MP4s. ROM/RSDK archives and catalogue MP3s excluded.",
   "catalogue_entries": 39,
   "cartridge_entries": 33,
   "regions": "All database-listed regions and revisions of the supported titles; no country restriction.",
   "checks": {
-    "node_tests_passed": 72,
+    "node_tests_passed": 102,
     "first_party_javascript_syntax": "passed",
-    "roms_rsdk_and_audio_included": false,
-    "cover_artwork_included": true
+    "cover_artwork_included": true,
+    "roms_and_rsdk_included": false,
+    "user_provided_cutscene_mp4s_with_audio_included": true,
+    "external_catalogue_audio_included": false
   },
   "tested_with": [
     "Synthetic ROM identity/metadata fixtures",
@@ -30,7 +32,19 @@
     "Reported desktop dimensions, doubled SDL buffers, small-window containment and important inline styles",
     "Audio callback delegation, sparse monitoring, delayed non-zero detection and error propagation",
     "Sonic 1/2 patched WASM validation and reconstruction of the exact Build 14 input hashes",
-    "Controlled baseline/patched frame-header timing with gameplay and rendering disabled"
+    "Controlled baseline/patched frame-header timing with gameplay and rendering disabled",
+    "Integer physical-pixel magnification and centring at multiple densities and zoom factors",
+    "Native nearest-neighbour settings and actual S1/S2 runtime setting readback",
+    "One-time SFX ceiling with quieter levels, music and subsequent volume edits preserved",
+    "Actual patched CD WASM forwarding all six movie requests, native-mode preservation and callback error recovery",
+    "Movie pause/resume, autoplay rejection, skip/end, error handling, close cancellation and hidden/loading pause",
+    "All six full-file media decodes, durations, frame rates, MP4 hashes, fast-start metadata and audio measurements",
+    "Music queue repeat off/all/one, game and series shuffle, playlist editing and persistence, explicit local file linking, local Blob playback and source cleanup",
+    "Music mini-player relocation while playing and automatic game-mute state changes",
+    "Owned audio destination gain routing, media mute restoration and offline-context preservation without game suspension",
+    "Actual S1/S2 FlipScreen execution with mocked texture lock and 424x240 completed-frame callbacks",
+    "Native frame pixel-block replication, source-size rejection and cached paused resizing",
+    "Shared iframe bounds alignment across common display densities and zoom factors"
   ],
   "not_verified": [
     "Live hosted iframe framing and storage policies",
@@ -46,7 +60,10 @@
     "Live Mania iframe gameplay, framing, third-party storage and actual keyboard mappings",
     "Full browser graphics, audible music/gameplay or input with the supplied native engines",
     "Automatic legacy native-save migration",
-    "Live upstream WebRetro key-storage schema on the deployed site"
+    "Live upstream WebRetro key-storage schema on the deployed site",
+    "Real browser Music UI layout/playback, native/emulator muting and storage quotas",
+    "Real browser pixel sharpness in motion or physical-canvas performance",
+    "Cross-origin Mania internal rendering/filtering; outer iframe placement alone is controlled"
   ],
   "base_files_retained": [
     "engines.json",
@@ -106,7 +123,18 @@
     "Audio output sampling reduced; no status publication inside the audio callback",
     "Native autosave moved to a one-minute idle schedule; acknowledged close-save retained",
     "WebRetro controls setup introduction before launch and corrected script version query",
-    "Shared footer displays actual native audio-device detail"
+    "Shared footer displays actual native audio-device detail",
+    "Standard and Fit use integer physical-pixel enlargement with nearest-style filtering and snapped placement",
+    "All native settings select ScalingMode=0, bypassing S1/S2 linear intermediate scaling",
+    "Native effects default/first-use ceiling 70 percent; music and quieter settings retained; later edits persist",
+    "Six compressed supplied CD cutscenes included in public videos/cd folder; 77.4 percent smaller",
+    "CD game-requested browser video playback with explicit regional mapping, preview, pause and skip",
+    "Game audio/loop held during movies; movie source cleared on end/skip/close; no other movie preload",
+    "Game-grouped Music catalogue with local audio imports and persistent custom soundtracks",
+    "Previous/next, play/pause, stop, seek, volume, game/series shuffle and repeat off/queue/one",
+    "Persistent music mini-player across navigation and game launch, with native/WebRetro game-output mute",
+    "S1/S2 completed-frame callback and native-to-physical integer nearest-neighbour presentation canvas",
+    "Untransformed shared iframe stage with physical-pixel aligned bounds and diagnostics"
   ],
   "artwork": {
     "bundled_user_images": 31,
@@ -150,7 +178,30 @@
     "save_store": "native-state-v14:<game> in existing settings database",
     "legacy_save_migration": "Not confirmed; old databases/files are retained and previous player is linked",
     "audio_probe": "NATIVE-ENGINE-AUDIT.json; non-zero sound effects for all 3 cores, mocked graphics",
-    "frame_delay_patch": "S1/S2 only; exact location and hashes in native-engines.json; CD WASM unchanged",
-    "display": "Centred Standard <=1272x720 or contained window fit, display-only scaling"
+    "frame_delay_patch": "S1/S2 only; retained Build 15 patch, now followed by scoped Build 18 FlipScreen hook. CD retains Build 17 movie bridge.",
+    "display": "S1/S2 copy the native completed frame to an integer-scaled physical canvas; CD retains existing integer fit. Fractional reduction below 1x only.",
+    "audio_profile": "Separate audioProfile=16 metadata retains subsequent settings and exports/restores with the unchanged native save format"
+  },
+  "cutscenes": {
+    "original_bytes": 195551756,
+    "compressed_bytes": 44238996,
+    "included": 6,
+    "format": "480x360 4:3 H.264/AAC MP4, 30 fps, full runtime",
+    "directory": "videos/cd/",
+    "extra_import_required": false,
+    "live_browser_and_natural_ending_timing_verified": false
+  },
+  "music": {
+    "catalogue_tracks": 2586,
+    "collections": 46,
+    "source": "User-supplied Sonic HQ JSON metadata",
+    "audio": "Only locally imported browser files; no external catalogue audio URLs connected",
+    "repeat": [
+      "off",
+      "queue",
+      "one"
+    ],
+    "storage": "Separate project-scoped IndexedDB",
+    "game_mute": "Native and owned WebRetro output gain; hosted games use their own settings"
   }
 }

@@ -1,12 +1,15 @@
 {
-  "build": 15,
+  "build": 18,
   "source": "User-supplied Sonic 1, Sonic 2 and Sonic CD WASM ZIP files",
-  "method": "Exact Build 15 release WASM and JavaScript in a controlled Node runtime with mocked WebGL. SDL audio is explicitly initialised and sound effect 0 requested; PCM buffers are measured. A separate frame-header probe compares original and patched Sonic 1/2 timing, with gameplay/rendering disabled. No speaker or real browser is used.",
+  "method": "Controlled release WASM/JS audio probes using user-supplied local archives; mocked graphics. A separate real-CD-WASM unit invokes all six replaced PlayVideoFile requests and checks JS delivery and unchanged native mode. Browser media/controller tests use a simulated media element. Six complete compressed MP4s are decoded independently with ffmpeg. Build 18 executes actual S1/S2 FlipScreen with mocked texture locking, tests integer pixel replication with synthetic canvases, and tests shared iframe bounds. No real-browser graphics verification.",
   "not_proven": [
     "Full browser graphics or input",
     "Complete in-game audio/music playback",
     "Audibility on the user device",
-    "Full-browser FPS or device-specific performance improvements"
+    "Full-browser FPS or device-specific performance improvements",
+    "Real-browser pixel scaling and graphics output",
+    "Ring-specific subjective loudness or a diagnosis of harshness",
+    "Real browser MP4 playback and natural opening/good-ending/bad-ending trigger timing"
   ],
   "data_bundled_in_site_update": false,
   "games": {
@@ -14,14 +17,14 @@
       "archive_bytes": 38197592,
       "archive_is_single_packaged_Data_rsdk": true,
       "sample_callbacks": 360,
-      "nonzero_sample_values": 38200,
-      "peak_amplitude": 0.20001220703125,
+      "nonzero_sample_values": 38198,
+      "peak_amplitude": 0.139984130859375,
       "probe_errors": [],
       "graphics_warnings": [
         "emscripten_set_main_loop_timing: Cannot set timing mode for main loop since a main loop does not exist! Call emscripten_set_main_loop first to set one up."
       ],
       "result": "non-zero sound-effect samples observed",
-      "retested_build": 15,
+      "retested_build": 18,
       "frame_header_probe": {
         "baseline": {
           "game": "s1",
@@ -41,20 +44,32 @@
           "maxMs": 1.153186999999889,
           "scope": "Frame timing and event polling only; gameplay/rendering disabled; temporary Run export added for this measurement"
         }
-      }
+      },
+      "build15_peak_amplitude": 0.20001220703125,
+      "settings_profile": {
+        "configuredScalingMode": 0,
+        "configuredSFXVolume": 0.7,
+        "configuredBGMVolume": 1,
+        "runtime": {
+          "scalingMode": 0,
+          "sfxPercent": 70,
+          "bgmPercent": 100
+        }
+      },
+      "sound_effect_peak_ratio_to_build15": 0.6998779371376259
     },
     "s2": {
       "archive_bytes": 46736131,
       "archive_is_single_packaged_Data_rsdk": true,
       "sample_callbacks": 360,
       "nonzero_sample_values": 38246,
-      "peak_amplitude": 0.276611328125,
+      "peak_amplitude": 0.193603515625,
       "probe_errors": [],
       "graphics_warnings": [
         "emscripten_set_main_loop_timing: Cannot set timing mode for main loop since a main loop does not exist! Call emscripten_set_main_loop first to set one up."
       ],
       "result": "non-zero sound-effect samples observed",
-      "retested_build": 15,
+      "retested_build": 18,
       "frame_header_probe": {
         "baseline": {
           "game": "s2",
@@ -74,7 +89,19 @@
           "maxMs": 0.9070279999998547,
           "scope": "Frame timing and event polling only; gameplay/rendering disabled; temporary Run export added for this measurement"
         }
-      }
+      },
+      "build15_peak_amplitude": 0.276611328125,
+      "settings_profile": {
+        "configuredScalingMode": 0,
+        "configuredSFXVolume": 0.7,
+        "configuredBGMVolume": 1,
+        "runtime": {
+          "scalingMode": 0,
+          "sfxPercent": 70,
+          "bgmPercent": 100
+        }
+      },
+      "sound_effect_peak_ratio_to_build15": 0.6999117387466902
     },
     "cd": {
       "archive_bytes": 78711043,
@@ -97,7 +124,31 @@
         "LIBGL: Current folder is:/"
       ],
       "result": "non-zero sound-effect samples observed",
-      "retested_build": 15
+      "retested_build": 17,
+      "build15_peak_amplitude": 0.999969482421875,
+      "settings_profile": {
+        "configuredScalingMode": 0,
+        "configuredSFXVolume": 0.7,
+        "configuredBGMVolume": 1,
+        "runtime": null
+      }
     }
+  },
+  "cutscene_mp4s_bundled_in_site_update": true,
+  "video_hook": {
+    "manifest": "native-engines.json cd.videoPatch",
+    "actual_wasm_requests_tested": 6,
+    "other_wasm_function_bytes_unchanged": true,
+    "real_browser_and_natural_trigger_timing_verified": false
+  },
+  "pixel_hook": {
+    "manifest": "native-engines.json s1/s2.pixelPatch",
+    "actual_wasm_frame_callbacks_per_game": 2,
+    "observed_dimensions": [
+      424,
+      240
+    ],
+    "source_capture": "Immediately after FlipScreen; native-resolution snapshot to physical-pixel canvas",
+    "browser_graphics_and_performance_verified": false
   }
 }

@@ -1,10 +1,10 @@
 {
   "s1": {
-    "kind": "native-v15",
-    "script": "./vendor/native-v15/s1/engine.js",
-    "wasm": "./vendor/native-v15/s1/engine.wasm",
+    "kind": "native-v18",
+    "script": "./vendor/native-v18/s1/engine.js",
+    "wasm": "./vendor/native-v18/s1/engine.wasm",
     "experimental": true,
-    "wasmSha256": "9ffacecb75cd2f23e37d1f7d44fabf4a5f1095fca8c65fc080426757064ae4af",
+    "wasmSha256": "f7a64cdc277e28deec2385ee76d1df9f3efed0bed2bdf219c4808994076847d3",
     "sourceWasmSha256": "1547c6a7ef802e0e6d862a792537d73b44a139c260c195c6c7723d5aa343bde3",
     "sourceZip": "Sonic-1-WASM-main.zip",
     "debugSectionsRemoved": [
@@ -24,14 +24,30 @@
       "after": "1a0101",
       "inputSha256": "a1ec5152283f45f422cf30583cdb4f4906bd4e413665ff9ee42adf0a779fed95",
       "outputSha256": "9ffacecb75cd2f23e37d1f7d44fabf4a5f1095fca8c65fc080426757064ae4af"
+    },
+    "pixelPatch": {
+      "function": "FlipScreen()",
+      "functionIndex": 349,
+      "fileOffset": 271746,
+      "byteLength": 6396,
+      "asmConstCode": 1246763026,
+      "baseWidthAddress": 153032,
+      "baseHeight": 240,
+      "inputSha256": "9ffacecb75cd2f23e37d1f7d44fabf4a5f1095fca8c65fc080426757064ae4af",
+      "outputSha256": "f7a64cdc277e28deec2385ee76d1df9f3efed0bed2bdf219c4808994076847d3",
+      "bodyInputSha256": "3e37f2f8becc12319f34a99f39e87b117a9876ef7914eb69e51b295331db987e",
+      "bodyOutputSha256": "bf541a6e10131bbe92738b81bd595c4260a5e15b56d51468377d4b70933125f1",
+      "prefixSha256": "603bab02a79dd644af0ec961ee14e38510abda0cf41eff5e859ddd88546ad216",
+      "suffixSha256": "9f510da49fb30dc17ca6dd328d2f8c6c9a86230bf32f6d435972f7624519512d",
+      "scriptSha256": "9cad5aa84770a4c1163134d26971221c3b7e9c6cef92b3ac5390b7f18ac8611d"
     }
   },
   "s2": {
-    "kind": "native-v15",
-    "script": "./vendor/native-v15/s2/engine.js",
-    "wasm": "./vendor/native-v15/s2/engine.wasm",
+    "kind": "native-v18",
+    "script": "./vendor/native-v18/s2/engine.js",
+    "wasm": "./vendor/native-v18/s2/engine.wasm",
     "experimental": true,
-    "wasmSha256": "e1c52ca616529e3c9fac152526e0057c7d01e5c0930970fc1b1b972e09ea0547",
+    "wasmSha256": "0d45affeb187d9bfa968e83d5d8cb52ae9ce2967a6feb37ddfdf012f4cd1845a",
     "sourceWasmSha256": "1ad0144b7993d3ee9b7f0f6b49061b351abea528387cabae11f12893b7d6580f",
     "sourceZip": "Sonic-2-WASM-main.zip",
     "debugSectionsRemoved": [
@@ -51,14 +67,30 @@
       "after": "1a0101",
       "inputSha256": "712597e76ab494ce2e372a209f2a76f100a004be84470793b7008186085cac6e",
       "outputSha256": "e1c52ca616529e3c9fac152526e0057c7d01e5c0930970fc1b1b972e09ea0547"
+    },
+    "pixelPatch": {
+      "function": "FlipScreen()",
+      "functionIndex": 349,
+      "fileOffset": 271746,
+      "byteLength": 6396,
+      "asmConstCode": 1246763026,
+      "baseWidthAddress": 153032,
+      "baseHeight": 240,
+      "inputSha256": "e1c52ca616529e3c9fac152526e0057c7d01e5c0930970fc1b1b972e09ea0547",
+      "outputSha256": "0d45affeb187d9bfa968e83d5d8cb52ae9ce2967a6feb37ddfdf012f4cd1845a",
+      "bodyInputSha256": "683297417682113bb544c8b63b90b1cbfc6e05700c1323ce7e479712faf2b2c3",
+      "bodyOutputSha256": "84a386e9e3f05092b23faaf058b1f5bf910a8347f53138897fbfb852166e8d97",
+      "prefixSha256": "ed81ed01337e831a003e215492a271e4455d2429206bf65b5c0f47a7f5ad1f85",
+      "suffixSha256": "59dd93ff66012b5c0c646bea85687eeb77e583293bc5d7e0fd4e9de6da9cd2fe",
+      "scriptSha256": "9cad5aa84770a4c1163134d26971221c3b7e9c6cef92b3ac5390b7f18ac8611d"
     }
   },
   "cd": {
-    "kind": "native-v15",
-    "script": "./vendor/native-v15/cd/engine.js",
-    "wasm": "./vendor/native-v15/cd/engine.wasm",
+    "kind": "native-v17",
+    "script": "./vendor/native-v17/cd/engine.js",
+    "wasm": "./vendor/native-v17/cd/engine.wasm",
     "experimental": true,
-    "wasmSha256": "1a2877dfb038c782b1d12badddc04f094f888f57ca2eb5b191793b7af6038eb2",
+    "wasmSha256": "fe49ed41f63440ec840516ef880518d17a7bbcd38f7ed477930a0ca61d7739ec",
     "sourceWasmSha256": "d1af78aa84d6675070c3404dc9fa7cbb1044b767d2c5d8a572cc27f8f5742982",
     "sourceZip": "Sonic-CD-WASM-main.zip",
     "debugSectionsRemoved": [
@@ -68,6 +100,20 @@
       ".debug_abbrev",
       ".debug_line",
       ".debug_str"
-    ]
+    ],
+    "videoPatch": {
+      "function": "PlayVideoFile(char*)",
+      "functionIndex": 1689,
+      "fileOffset": 1271346,
+      "byteLength": 3249,
+      "asmConstCode": 1245793559,
+      "bodyInputSha256": "e67dad8dae22128cd2329b2079894a0e274183352e4e1677a746762f730395f3",
+      "bodyOutputSha256": "5b27321fb92a48492394caa509377943399ee1310de29e4080b2a280e338627b",
+      "prefixSha256": "5861a3c8fa89ed649b1d4eb0a9fac174ddf73079a18b3ff2db33790eceea5ecb",
+      "suffixSha256": "e72c37e31b6923b115b00fc93df1dfd86e413b1eaee088a8d13b4c0b40c1d3da",
+      "inputSha256": "1a2877dfb038c782b1d12badddc04f094f888f57ca2eb5b191793b7af6038eb2",
+      "outputSha256": "fe49ed41f63440ec840516ef880518d17a7bbcd38f7ed477930a0ca61d7739ec",
+      "scriptSha256": "8b5220d3f798bb8707cf53b556eb8e4e907888c071104d4cc9e8f1e6b80c2e8c"
+    }
   }
 }
