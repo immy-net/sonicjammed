@@ -73,12 +73,31 @@ entry('Mute game while music plays: on / off',()=>$('music-mute-game')?.click())
 entry('Exit to main menu',()=>{resume();$('return-menu').click()});
 quick.append(qbody);document.body.append(quick);
 function openQuick(){if(quick.open||!running())return;block(true);say();quick.showModal();light(qbody.querySelector('button'))}
-function readPads(){let top=[],inner=[];try{top=navigator.getGamepads?.()||[]}catch{}try{const target=gameFrame()?.contentWindow;inner=target?.JamGamepads?.rawGamepads()||target?.navigator.getGamepads?.()||[]}catch{}return mergeGamepads(top,inner).filter(pad=>!disconnected.has(padKey(pad)))}
+function readPads(webretro){
+ let top=[],inner=[];
+ try{top=navigator.getGamepads?.()||[]}catch{}
+ try{const target=gameFrame()?.contentWindow;inner=target?.JamGamepads?.rawGamepads()||target?.navigator.getGamepads?.()||[]}catch{}
+ const present=pad=>!disconnected.has(padKey(pad));
+ // Use one browser view at a time for WebRetro. Two windows can expose the
+ // same controller at different indices, and their timestamps can differ.
+ if(webretro){
+  const local=mergeGamepads(top).filter(present);
+  const child=mergeGamepads(inner).filter(present);
+  if(!local.some(pad=>padKey(pad)===primary)&&child.some(pad=>padKey(pad)===primary))return child;
+  return local.length?local:child;
+ }
+ return mergeGamepads(top,inner).filter(present);
+}
 window.addEventListener('gamepadconnected',event=>{preferred=padKey(event.gamepad);disconnected.delete(preferred)});
 window.addEventListener('gamepaddisconnected',event=>{disconnected.add(padKey(event.gamepad))});
 document.addEventListener('keydown',event=>{if(running()&&event.ctrlKey&&event.shiftKey&&!event.altKey&&!event.metaKey&&event.code==='Backspace'&&!event.repeat){event.preventDefault();event.stopImmediatePropagation();$('return-menu').click()}},true);
 window.addEventListener('message',event=>{if(event.origin!==location.origin||event.source!==gameFrame()?.contentWindow)return;if(event.data?.type==='jam-open-quick-menu')openQuick()});
-function frame(time){requestAnimationFrame(frame);lastPads=readPads();const pad=selectPrimary(lastPads,primary,preferred);preferred=null;
+function frame(time){
+ requestAnimationFrame(frame);
+ let webretro=false;try{webretro=!!gameFrame()?.contentWindow?.jamWebretroData}catch{}
+ lastPads=readPads(webretro);
+ const current=webretro&&lastPads.find(pad=>padKey(pad)===primary);
+ const pad=current||selectPrimary(lastPads,primary,preferred);preferred=null;
  const identity=padKey(pad),changedPad=identity!==primary;if(changedPad){was=pad?pad.buttons.map(b=>!!b.pressed):[];next=0;held=null;primary=identity;light(null)}
  const target=gameFrame(),changedFrame=target!==lastFrame;if(changedFrame){lastFrame=target;closing=false;blocked=false;held=null}
  if((changedPad||changedFrame)&&pad&&running()&&!document.querySelector('dialog[open]'))try{target?.focus?.();target?.contentWindow?.document?.getElementById('canvas')?.focus?.({preventScroll:true})}catch{}

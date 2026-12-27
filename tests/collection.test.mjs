@@ -39,7 +39,7 @@ test('database fetch failures do not unlock an unidentified ROM and can be retri
 test('known stored records unlock WebRetro while the native launch route is retained',()=>{
  assert.equal(launchPlan('md-3d',[{game:'md-3d',name:'Sonic 3D.bin'}]).import,true);
  assert.equal(launchPlan('md-3d',[{game:'md-3d',kind:'rom',sha1:a}]).kind,'webretro');assert.equal(launchPlan('md-3d',[{game:'md-3d',kind:'rom',sha1:a}]).import,false);
- assert.equal(launchPlan('s1',[],{s1:{}}).import,true);assert.equal(launchPlan('s1',[{game:'s1',name:'Data.rsdk.xmf'}],{s1:{}}).url,'./native-player.html?v=18&game=s1');
+ assert.equal(launchPlan('s1',[],{s1:{}}).import,true);assert.equal(launchPlan('s1',[{game:'s1',name:'Data.rsdk.xmf'}],{s1:{}}).url,'./native-player.html?v=27&game=s1');
 });
 test('SMS/GG copier headers are normalised; save names survive filename changes',()=>{
  const bytes=new Uint8Array(16384+512);bytes[512]=9;assert.equal(normaliseRom(bytes,'sms').length,16384);assert.equal(normaliseRom(bytes,'sms')[0],9);assert.equal(normaliseRom(bytes,'md'),bytes);
@@ -68,7 +68,7 @@ class Element{
 function dom(){const elements=new Map(),get=key=>{if(!elements.has(key))elements.set(key,new Element());return elements.get(key)};get('#files').hidden=true;get('#options').hidden=true;get('#player').hidden=true;return {get,document:{querySelector:get,querySelectorAll:()=>[],createElement:()=>new Element(),addEventListener(){},documentElement:new Element(),body:new Element()}}}
 test('the actual menu filters by platform, searches, selects and distinguishes hosted imports',async()=>{
  const {get,document}=dom(),sandbox={document,createMotion:motionStub,createArtworkUI:artworkStub,location:{href:'https://jam.example/project/'},navigator:{},GAMES,GAME_BY_ID,GROUPS,SYSTEMS,identifyRom,resetDatabaseCache,openDB:()=>new Promise(()=>{}),transact(){},URL,Event:class{},setTimeout(){},clearTimeout(){},console};sandbox.window=sandbox;sandbox.dispatchEvent=()=>{};sandbox.addEventListener=()=>{};
- let script=await readFile(new URL('../app.mjs',import.meta.url),'utf8');script=script.replace(/^import .*?;\s*$/gm,'').replace('export function','function').replace("await import('./launcher.mjs?v=18');",'');vm.runInNewContext(script,sandbox);
+ let script=await readFile(new URL('../app.mjs',import.meta.url),'utf8');script=script.replace(/^import .*?;\s*$/gm,'').replace('export function','function').replace("await import('./launcher.mjs?v=28');",'');vm.runInNewContext(script,sandbox);
  const buttons=()=>get('#game-menu').children.filter(e=>e.className==='game');assert.equal(buttons().length,39);assert.equal(get('#game-menu').children.filter(e=>e.className==='menu-group').length,6);assert.equal(sandbox.jam.selectedGame().id,'s1');const initialButton=buttons()[0];buttons()[1].onclick();assert.equal(buttons()[0],initialButton);
  get('#platform-filter').value='Game Gear';get('#platform-filter').onchange();assert.equal(buttons().length,12);assert.equal(get('#game-menu').children[0].textContent,'Game Gear · 12');
  get('#game-search').value='drift';get('#game-search').oninput();assert.equal(buttons().length,2);buttons()[1].onclick();assert.equal(sandbox.jam.selectedGame().id,'gg-drift2');
@@ -96,7 +96,7 @@ test('identified imports are committed to the existing store and restored on rel
  const native={key:'s1/Data.rsdk',game:'s1',name:'Data.rsdk',size:10,added:0,blob:new Blob(['native'])};
  const stores={files:new Map([[native.key,native]]),settings:new Map()};
  const database={close(){},transaction(name){const tx={objectStore(){const map=stores[name],request=result=>{queueMicrotask(()=>tx.oncomplete?.());return {result}};return {get:key=>request(map.get(key)),getAll:()=>request([...map.values()]),add:value=>{map.set(value.key,value);return request(value.key)},put:(value,key)=>{map.set(key,value);return request(key)},delete:key=>{map.delete(key);return request(undefined)}}}};return tx}};
- const source=(await readFile(new URL('../app.mjs',import.meta.url),'utf8')).replace(/^import .*?;\s*$/gm,'').replace('export function','function').replace("await import('./launcher.mjs?v=18');",'');
+ const source=(await readFile(new URL('../app.mjs',import.meta.url),'utf8')).replace(/^import .*?;\s*$/gm,'').replace('export function','function').replace("await import('./launcher.mjs?v=28');",'');
  const start=()=>{const {get,document}=dom(),sandbox={document,createMotion:motionStub,createArtworkUI:artworkStub,location:{href:'https://jam.example/project/'},navigator:{},GAMES,GAME_BY_ID,GROUPS,SYSTEMS,identifyRom:async()=>({sha1:a,name:'Sonic Advance (Japan)',data:new Uint8Array([0,1,2,3])}),resetDatabaseCache,openDB:async()=>database,transact,URL,Blob,Event:class{},setTimeout(){},clearTimeout(){},console};sandbox.window=sandbox;sandbox.dispatchEvent=()=>{};sandbox.addEventListener=()=>{};vm.runInNewContext(source,sandbox);return {get,sandbox}};
  const first=start();await new Promise(resolve=>setImmediate(resolve));first.get('#files-game').value='gba-advance';first.get('#files-game').onchange();
  await first.get('#file-input').onchange({target:{files:[{name:'Japanese edition.gba',size:4}]}});

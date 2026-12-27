@@ -1,30 +1,64 @@
 // Owned game frames only. Keep a connected Player 1 while menus neutralise input.
 (()=>{'use strict';
  if(window.JamGamepads)return;
+ const webretro=!!window.jamWebretroData;
+ const reconnectGraceMs=1000;
  const nativeRead=typeof navigator.getGamepads==='function'?navigator.getGamepads.bind(navigator):()=>[];
  const add=window.addEventListener.bind(window),remove=window.removeEventListener.bind(window),synthetic=new WeakSet(),listeners=new Map();
  const configPaths=new Set(['/retroarch.cfg','/home/web_user/retroarch/userdata/retroarch.cfg','/home/web_user/retroarch/retroarch.cfg','/home/web_user/.config/retroarch/retroarch.cfg']);
  let supplied=null,suppliedAt=0,preferred=null,blocked=false,releaseGate=false,slots=[],topology='',disposed=false,override=false,announcing=false;
  let configWrites=0,moduleConfigured=false,configuredModules=new WeakSet(),configuredFS=new WeakSet();
+ let webretroPad=null,missingSince=null;
  const key=p=>String(p.index)+':'+p.id;
  const active=p=>Array.from(p?.buttons||[]).some(b=>b?.pressed||b?.value>.5)||Array.from(p?.axes||[]).some(a=>Math.abs(a)>.3);
  function rawGamepads(){try{return Array.from(nativeRead()||[]).filter(p=>p&&p.connected!==false)}catch{return []}}
  function validPads(values){return Array.isArray(values)&&values.length<=16&&values.every(p=>p&&Number.isInteger(p.index)&&p.index>=0&&typeof p.id==='string'&&p.id.length<=1024&&Array.isArray(p.axes)&&p.axes.length<=8&&p.axes.every(Number.isFinite)&&Array.isArray(p.buttons)&&p.buttons.length<=32&&p.buttons.every(b=>b&&typeof b.pressed==='boolean'&&Number.isFinite(b.value)))}
- function copy(p,index,neutral){
+ function copy(p,index,neutral,connected=true){
   const buttons=Array.from(p.buttons||[],b=>({pressed:!neutral&&!!b.pressed,touched:!neutral&&!!b.touched,value:neutral?0:Number(b.value)||0}));
   if(p.mapping==='standard'){
    while(buttons.length<16)buttons.push({pressed:false,touched:false,value:0});
    const directions={12:(p.axes[1]||0)<-.5,13:(p.axes[1]||0)>.5,14:(p.axes[0]||0)<-.5,15:(p.axes[0]||0)>.5};
    for(const [button,pressed] of Object.entries(directions))if(pressed&&!neutral)buttons[button]={pressed:true,touched:true,value:1};
   }
-  return {id:p.id,index,connected:true,mapping:p.mapping||'',timestamp:neutral?performance.now():p.timestamp||0,
+  return {id:p.id,index,connected,mapping:p.mapping||'',timestamp:neutral?performance.now():p.timestamp||0,
    axes:Array.from(p.axes||[],a=>neutral?0:a),buttons,vibrationActuator:p.vibrationActuator||null};
  }
  function emit(type,pad,callback){
   let event;try{event=new GamepadEvent(type,{gamepad:pad})}catch{event=new Event(type);Object.defineProperty(event,'gamepad',{value:pad})}
   synthetic.add(event);if(callback){if(typeof callback==='function')callback.call(window,event);else callback?.handleEvent?.(event)}else window.dispatchEvent(event);
  }
+ function refreshWebretro(now){
+  const pads=supplied&&now-suppliedAt<250?supplied:rawGamepads();
+  const selected=pads.find(p=>key(p)===preferred)||pads[0];
+  let current=webretroPad&&pads.find(p=>key(p)===key(webretroPad));
+  if(!current&&webretroPad){
+   // A browser can expose the same model at a new physical index on reattach.
+   // Keep the virtual slot and mapping when there is one unambiguous match.
+   const matches=pads.filter(p=>p.id===webretroPad.id&&p.mapping===webretroPad.mapping);
+   if(matches.length===1)current=matches[0];
+  }
+  if(current){
+   webretroPad=current;
+   missingSince=null;
+  }else if(webretroPad){
+   missingSince??=now;
+   if(!disposed&&(document.hidden||now-missingSince<reconnectGraceMs)){
+    slots=[copy(webretroPad,0,true)];
+    return slots;
+   }
+  }
+  const previous=webretroPad;
+  const next=disposed?null:current||selected||null;
+  webretroPad=next;
+  missingSince=null;
+  if(releaseGate&&next&&!active(next))releaseGate=false;
+  slots=next?[copy(next,0,blocked||releaseGate||document.hidden)]:[];
+  if(previous&&!current)emit('gamepaddisconnected',copy(previous,0,true,false));
+  if(next&&!current)emit('gamepadconnected',slots[0]);
+  return slots;
+ }
  function refresh(){
+  if(webretro)return refreshWebretro(performance.now());
   let pads=supplied&&performance.now()-suppliedAt<250?supplied:rawGamepads();
   const primary=pads.find(p=>key(p)===preferred)||pads[0];if(primary)pads=[primary,...pads.filter(p=>p!==primary)];
   if(releaseGate&&!pads.some(active))releaseGate=false;
@@ -56,9 +90,16 @@
  window.removeEventListener=function(type,callback,options){if(type==='gamepadconnected'){const registrations=listeners.get(callback),capture=typeof options==='boolean'?options:!!options?.capture,record=registrations?.get(capture);if(record){record.active=false;registrations.delete(capture);return remove(type,record.wrapped,options)}}return remove(type,callback,options)};
  // Translate real browser topology events into the same normalised slots used
  // by polling, rather than mixing physical and emulated Player 1 indices.
- for(const type of ['gamepadconnected','gamepaddisconnected'])add(type,event=>{if(synthetic.has(event))return;event.stopImmediatePropagation();supplied=null;refresh();publish()},true);
+ for(const type of ['gamepadconnected','gamepaddisconnected'])add(type,event=>{
+  if(synthetic.has(event)||!override)return;
+  event.stopImmediatePropagation();
+  // In WebRetro the next forwarded sample or native poll confirms the change.
+  // Clearing the parent source here can expose a different physical index.
+  if(!webretro)supplied=null;
+  refresh();publish();
+ },true);
  add('message',event=>{if(event.source!==parent||event.origin!==location.origin)return;if(event.data?.type==='jam-controller-state')update(event.data.state)});
- document.addEventListener('visibilitychange',()=>{releaseGate=true;refresh()});
+ document.addEventListener('visibilitychange',()=>{releaseGate=true;missingSince=null;refresh()});
  document.addEventListener('keydown',event=>{
   if(event.ctrlKey&&event.shiftKey&&!event.altKey&&!event.metaKey&&event.code==='Backspace'&&!event.repeat){event.preventDefault();event.stopImmediatePropagation();if(parent!==window)parent.postMessage({type:'jam-return-menu'},location.origin)}
  },true);
