@@ -25,3 +25,5 @@
 #pad-hint{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:9998;background:#0b1220f2;border:1px solid #e8d58b66;border-radius:999px;padding:8px 18px;font-size:12px;white-space:pre;max-width:95vw;overflow:hidden;pointer-events:none}
 #pad-hint[hidden]{display:none}
 body.music-docked #pad-hint{bottom:130px}
+#pad-quick .dialog-content{display:grid;gap:8px;min-width:min(340px,80vw)}
+#pad-quick h2,#pad-quick p{margin:0}
