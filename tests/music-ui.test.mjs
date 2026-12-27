@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import vm from 'node:vm';
 import * as core from '../music-core.mjs';
+import {applyMusicOrder} from '../music-order.mjs';
 
-async function app(saved){
+async function app(saved,catalogueFixture){
  const elements=new Map(),events=new Map(),audios=[],fetches=[],urls=[],revoked=[],writes=[],timers=new Map();let sequence=0;
  class Element{
   constructor(tag='div'){this.tagName=tag.toUpperCase();this.children=[];this.attributes={};this.hidden=false;this.value='';this.listeners=new Map();const classes=new Set();this.classList={add:name=>classes.add(name),remove:name=>classes.delete(name),contains:name=>classes.has(name),toggle(name,value){if(value??!classes.has(name))classes.add(name);else classes.delete(name)}}}
@@ -21,7 +22,7 @@ async function app(saved){
  const tracks=[{id:'1',album:'a',title:'One',artist:'Artist',length:'1:40',mp3:'https://example.test/a b.mp3'},{id:'2',album:'a',title:'Two',artist:'Artist',length:'1:40',mp3:'https://example.test/a b.mp3'},{id:'3',album:'b',title:'Three',artist:'Artist',length:'1:40',mp3:'https://example.test/a b.mp3'},{id:'4',album:'a',title:'Missing',artist:'Artist',length:'1:40',mp3:'https://example.test/a b.mp3'}],catalogue={albums:[{id:'a',title:'Game A'},{id:'b',title:'Game B'}],tracks};
  const records=tracks.slice(0,3).map(track=>({id:track.id,metadata:track,blob:new Blob(['local fixture'])}));
  const sandbox={document,window:null,console,Blob,Map,Set,URL:{createObjectURL(blob){assert.ok(blob instanceof Blob);const id='blob:fixture-'+(++sequence);urls.push(id);return id},revokeObjectURL:id=>revoked.push(id)},crypto:{randomUUID:()=>String(++sequence)},confirm:()=>true,prompt:()=> 'Renamed mix',CustomEvent:class{constructor(type){this.type=type}},...core,
-  fetch:async url=>{fetches.push(url);assert.ok(url.startsWith('./music-catalogue.json'));return {ok:true,json:async()=>catalogue}},readMusicLibrary:async()=>records,readMusicPreferences:async()=>saved,writeMusicAudio:async record=>records.push(record),writeMusicPreferences:async value=>writes.push(JSON.parse(JSON.stringify(value))),
+  fetch:async url=>{fetches.push(url);assert.ok(url.startsWith('./music-catalogue.json'));return {ok:true,json:async()=>catalogueFixture||catalogue}},applyMusicOrder,readMusicLibrary:async()=>records,readMusicPreferences:async()=>saved,writeMusicAudio:async record=>records.push(record),writeMusicPreferences:async value=>writes.push(JSON.parse(JSON.stringify(value))),
   setTimeout(fn){const id=++sequence;timers.set(id,fn);return id},clearTimeout:id=>timers.delete(id),
   addEventListener(type,fn){if(!events.has(type))events.set(type,[]);events.get(type).push(fn)},dispatchEvent(event){for(const fn of events.get(event.type)||[])fn(event)},
  };sandbox.window=sandbox;
@@ -30,7 +31,7 @@ async function app(saved){
 }
 test('the music UI streams hosted audio, repeats one/the queue, shuffles a game, and keeps playing across game launch',async()=>{
  const h=await app();assert.equal(h.audio.src,'');assert.equal(h.audio.paused,true);assert.equal(h.fetches.length,1);
- h.get('music-play-view').onclick();await h.settle();assert.ok(h.audio.src.startsWith('https://'));assert.deepEqual([...h.sandbox.jamMusic.inspect().queue],['1','2','3','4']);
+ h.get('music-play-view').onclick();await h.settle();assert.ok(h.audio.src.startsWith('https://'));assert.deepEqual([...h.sandbox.jamMusic.inspect().queue],['1','2','4','3']);
  h.get('music-repeat').onclick();assert.equal(h.get('music-repeat').attributes['aria-label'],'REPEAT QUEUE');h.get('music-repeat').onclick();assert.equal(h.audio.loop,true);assert.equal(h.get('music-repeat').attributes['aria-label'],'REPEAT ONE');
  h.audio.paused=true;h.audio.currentTime=100;h.audio.emit('ended');await h.settle();assert.equal(h.sandbox.jamMusic.inspect().track,'1');assert.equal(h.audio.currentTime,0);
  h.get('music-repeat').onclick();assert.equal(h.audio.loop,false);h.audio.paused=true;h.audio.emit('ended');await h.settle();assert.equal(h.sandbox.jamMusic.inspect().track,'2');
@@ -44,4 +45,52 @@ test('custom soundtracks can be created, filled, renamed, reordered and persiste
  h.get('music-playlist-name').value='Speed mix';h.get('music-playlist-form').onsubmit({preventDefault(){}});h.get('music-all').onclick();
  const add=h.get('music-tracks').children[0].children.at(-1).children.find(item=>item.textContent==='+');add.onclick();h.get('music-add-confirm').onclick();
  h.get('music-playlists').children[0].onclick();assert.equal(h.get('music-tracks').children.length,1);h.get('music-rename').onclick();assert.equal(h.get('music-title').textContent,'Renamed mix');await h.flush();assert.deepEqual(h.writes.at(-1).playlists[0].tracks,['1']);
+});
+test('scrolling appends tracks in place and playback keeps the same row and scroll position',async()=>{
+ const catalogue={albums:[{id:'a',title:'Game A'}],tracks:Array.from({length:163},(_,index)=>({id:String(index),album:'a',title:'Track '+index,artist:'Test',mp3:'https://example.test/audio.mp3'}))};
+ const h=await app(null,catalogue);
+ const list=h.get('music-tracks'),pane=h.get('music-track-scroll');
+ assert.equal(list.children.length,80);
+ const first=list.children[0];
+ Object.assign(pane,{scrollTop:980,scrollHeight:1500,clientHeight:450});
+ pane.emit('scroll');
+ assert.equal(list.children.length,160);
+ assert.equal(list.children[0],first);
+ const later=list.children[158];
+ later.children.at(-1).children[0].onclick();
+ await h.settle();
+ assert.equal(h.sandbox.jamMusic.inspect().track,'158');
+ assert.equal(h.sandbox.jamMusic.inspect().queue.length,163);
+ assert.equal(list.children[158],later);
+ assert.equal(pane.scrollTop,980);
+ h.get('music-more').onclick();
+ assert.equal(list.children.length,163);
+ assert.equal(h.get('music-more').hidden,true);
+ h.get('music-search').oninput({target:{value:'Track 162'}});
+ assert.equal(pane.scrollTop,0);
+ assert.equal(list.children.length,1);
+});
+test('the in-game soundtrack view shares the current dock and queue across game selection and dismissal',async()=>{
+ const h=await app();
+ h.body.classList.add('game-is-running');
+ h.sandbox.dispatchEvent({type:'jam-player-state'});
+ h.get('music-albums').children[0].click();
+ h.get('music-play-view').onclick();
+ await h.settle();
+ h.audio.currentTime=37;
+ const dock=h.get('player').children.find(child=>child.id==='music-dock');
+ const overlay=h.get('pad-music-dock');
+ h.sandbox.dispatchEvent({type:'jam-music-overlay',detail:overlay});
+ assert.equal(overlay.children[0],dock);
+ assert.equal(h.audio.currentTime,37);
+ h.get('music-albums').children[1].click();
+ h.get('music-tracks').children[0].children.at(-1).children[0].click();
+ await h.settle();
+ assert.equal(h.sandbox.jamMusic.inspect().track,'3');
+ assert.deepEqual([...h.sandbox.jamMusic.inspect().queue],['3']);
+ h.audio.currentTime=9;
+ h.sandbox.dispatchEvent({type:'jam-music-overlay',detail:null});
+ assert.equal(dock.parentElement,h.get('player'));
+ assert.equal(h.audio.currentTime,9);
+ assert.equal(h.audio.paused,false);
 });

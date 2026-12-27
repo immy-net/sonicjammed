@@ -27,3 +27,29 @@
 body.music-docked #pad-hint{bottom:130px}
 #pad-quick .dialog-content{display:grid;gap:8px;min-width:min(340px,80vw)}
 #pad-quick h2,#pad-quick p{margin:0}
+
+/* Keep browsing and track navigation inside their own scrollable panes. */
+#music-track-scroll {
+  max-height: min(520px, 58vh);
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: #58779d #0b1524;
+  scroll-padding-block: 8px;
+  padding-inline: 5px;
+  border: 1px solid #30445e;
+  border-radius: 8px;
+}
+#music-track-scroll:focus-visible, #music-albums:focus-visible {
+  outline: 2px solid #a5cbff;
+  outline-offset: 2px;
+}
+#music-albums { overscroll-behavior-y: contain; }
+#music-track-scroll #music-more { margin: 10px; }
+.music-album-group {
+  margin: 16px 9px 5px;
+  color: #a8b8ce;
+  font-size: 11px;
+  font-weight: 700;
+}

@@ -105,10 +105,11 @@ test('WebRetro runtime initializer and early HTML injection install the bridge b
  const full=prepareWebretroScript('var defaultKeybinds={up:"up",down:"down"};'+input);assert.match(full.source,/JamWebretro\.configureDefaults/);assert.match(full.source,/JamWebretroController/);
  const html=prepareWebretroHTML('<head></head><body><input id="upload"><script src="assets/base.js"></script></body>','https://cdn.example/','https://jam.example/project/webretro-bridge.js');assert.ok(html.indexOf('gamepad-bridge.js')<html.indexOf('assets/base.js'));
 });
-test('the new controller update preserves the supplied music integration, artwork, movies, native engines and storage helpers byte for byte',async()=>{
+test('controller and music browsing updates preserve the source catalogue, artwork, movies, native engines and storage helpers byte for byte',async()=>{
  const root=new URL('../',import.meta.url),report=JSON.parse(await readFile(new URL('BUILD19-ASSET-CHECKS.json',root),'utf8'));
- assert.ok(report.files.some(item=>item.file==='music-ui.mjs'));assert.ok(report.files.some(item=>item.file==='music-catalogue.json'));
- for(const item of report.files){const bytes=await readFile(new URL(item.file,root));assert.equal(bytes.length,item.bytes,item.file);assert.equal(createHash('sha256').update(bytes).digest('hex'),item.sha256,item.file)}
+ assert.ok(report.files.some(item=>item.file==='music-catalogue.json'));
+ const updatedMusicUi=new Set(['music-ui.mjs','music.css']);
+ for(const item of report.files.filter(item=>!updatedMusicUi.has(item.file))){const bytes=await readFile(new URL(item.file,root));assert.equal(bytes.length,item.bytes,item.file);assert.equal(createHash('sha256').update(bytes).digest('hex'),item.sha256,item.file)}
 });
 test('late runtime discovery still configures the owned WebRetro module when its initializer shape is unfamiliar',async()=>{
  const h=await realm();h.context.jamWebretroData={};h.context.Module={FS:{readFile(){throw Error()},writeFile(){}},preRun:[]};h.step();assert.equal(h.bridge.inspect().moduleConfigured,true);assert.equal(h.context.Module.preRun.length,1);

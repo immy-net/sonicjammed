@@ -3,6 +3,32 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import vm from 'node:vm';
 import {MusicQueue,shuffled,matchLocalMusic,addToPlaylist,movePlaylistTrack,formatMusicTime} from '../music-core.mjs';
+import {applyMusicOrder} from '../music-order.mjs';
+
+test('the soundtrack timeline separates distinct games and keeps track identity and disc sequence',async()=>{
+ const original=JSON.parse(await readFile(new URL('../music-catalogue.json',import.meta.url),'utf8'));
+ const ordered=applyMusicOrder(original);
+ assert.equal(ordered.albums.length,original.albums.length+1);
+ const games=ordered.albums.filter(album=>!album.media);
+ assert.deepEqual(games.map(album=>album.year),games.map(album=>album.year).sort((a,b)=>a-b));
+ assert.equal(games[0].title,'Sonic The Hedgehog');
+ assert.equal(games.at(-1).title,'Team Sonic Racing');
+ assert.equal(ordered.albums[games.length].media,true);
+ const ids=title=>ordered.tracks.filter(track=>track.album===ordered.albums.find(album=>album.title===title).id).map(track=>track.id);
+ assert.deepEqual(ids('Sonic The Hedgehog').slice(0,3),['28679','28676','28680']);
+ assert.equal(ids('Sonic The Hedgehog').length,24);
+ assert.equal(ids('Sonic The Hedgehog (2006)').length,82);
+ assert.deepEqual(ids('Sonic Unleashed').slice(0,3),['28335','28394','28340']);
+ assert.equal(ids('Sonic Unleashed')[31],'28355');
+ assert.deepEqual(ids('Sonic Rush Adventure').slice(0,2),['29371','29382']);
+ const originalById=new Map(original.tracks.map(track=>[track.id,track]));
+ assert.equal(ordered.tracks.length,original.tracks.length);
+ assert.equal(new Set(ordered.tracks.map(track=>track.id)).size,original.tracks.length);
+ for(const track of ordered.tracks){
+  const source=originalById.get(track.id);
+  assert.deepEqual(track,{...source,album:track.album});
+ }
+});
 
 test('the supplied catalogue is grouped into 46 soundtracks and contains metadata with a hosted audio source each',async()=>{
  const data=JSON.parse(await readFile(new URL('../music-catalogue.json',import.meta.url),'utf8'));assert.equal(data.albums.length,46);assert.equal(data.tracks.length,2071);assert.equal(new Set(data.tracks.map(row=>row.id)).size,2071);

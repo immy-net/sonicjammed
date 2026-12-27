@@ -31,17 +31,36 @@ const root=()=>[...document.querySelectorAll('dialog[open]')].pop()||document.bo
 const shown=el=>el&&!el.disabled&&el.getClientRects().length&&!el.closest('[hidden]');
 const items=()=>[...root().querySelectorAll('button,a[href],input,select,summary,[tabindex="0"]')].filter(shown);
 const page=()=>root()!==document.body?'dialog':document.querySelector('.page:not([hidden])')?.id;
-function light(el,scroll=true){if(focus!==el){focus?.classList.remove('pad-focus');focus=el;el?.classList.add('pad-focus')}if(el&&scroll){el.focus({preventScroll:true});el.scrollIntoView({block:'nearest',behavior:'smooth'})}}
+function light(el,scroll=true){
+ if(focus!==el){focus?.classList.remove('pad-focus');focus=el;el?.classList.add('pad-focus')}
+ if(!el||!scroll)return;
+ el.focus({preventScroll:true});
+ const pane=el.closest('#music-track-scroll,#music-albums');
+ if(!pane){el.scrollIntoView({block:'nearest',behavior:'smooth'});return}
+ const bounds=pane.getBoundingClientRect(),row=el.getBoundingClientRect();
+ if(row.top<bounds.top+6)pane.scrollTop+=row.top-bounds.top-6;
+ else if(row.bottom>bounds.bottom-6)pane.scrollTop+=row.bottom-bounds.bottom+6;
+ if(bounds.bottom<=0||bounds.top>=innerHeight)pane.scrollIntoView({block:'nearest'});
+}
 const musicList=()=>[...document.querySelectorAll(zone?'.music-track-title':'.music-library-button,.music-album-button')].filter(shown);
 function adjust(el,d){if(el?.tagName==='SELECT')el.selectedIndex=Math.max(0,Math.min(el.options.length-1,el.selectedIndex+d));else if(el?.type==='range')d>0?el.stepUp(5):el.stepDown(5);else return false;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));return true}
+function moveMusic(dx,dy){
+ if(dx){zone=dx>0?1:0;at=0}
+ let list=musicList();
+ if(zone&&at+dy>=list.length&&shown($('music-more'))){
+  $('music-more').click();
+  list=musicList();
+ }
+ if(!list.length)return;
+ at=Math.max(0,Math.min(list.length-1,at+dy));
+ light(list[at]);
+}
 function move(dx,dy){const where=page();
  if(where==='collection'){
   if(dx){adjust($('platform-filter'),dx);dy=0}
   const games=[...document.querySelectorAll('#game-menu .game')];if(!games.length)return;const i=games.findIndex(g=>g.getAttribute('aria-pressed')==='true'),game=games[dx?Math.max(0,i):(i+dy+games.length)%games.length];game.click();light(game)
- }else if(where==='music'){
-  if(dx){zone=dx>0?1:0;at=0}
-  let list=musicList();if(zone&&at+dy>=list.length&&shown($('music-more'))){$('music-more').click();list=musicList()}
-  at=Math.max(0,Math.min(list.length-1,at+dy));light(list[at])
+ }else if(where==='music'||browsingMusic()){
+  moveMusic(dx,dy);
  }else{const list=items();if(dx&&adjust(focus,dx))return;const i=list.indexOf(focus);light(list[i<0?0:Math.max(0,Math.min(list.length-1,i+(dy||dx)))])}}
 function press(el){if(!el)return;if(el.tagName==='SELECT'){el.selectedIndex=(el.selectedIndex+1)%el.options.length;el.dispatchEvent(new Event('change',{bubbles:true}))}else if(el.matches('input[type=text],input[type=search],input:not([type])'))el.focus();else el.click()}
 function play(){const start=$('start-game');if(!start.disabled&&start.textContent.startsWith('START'))start.click();else if(!$('import').disabled)$('import').click()}
@@ -51,6 +70,19 @@ const HINTS={collection:'↕ Game   ↔ Platform   ✕ Play   □ Soundtrack   �
 document.addEventListener('mousemove',()=>{light(null);hint.hidden=true;pointerIdle.hide();cursor.hidden=true});
 // In-game quick menu: owned native/WebRetro frames receive neutral input while open.
 const quick=make('dialog'),qbody=make('div'),now=make('p');quick.id='pad-quick';qbody.className='dialog-content';
+const quickTitle=make('h2','Quick menu');
+quickTitle.id='pad-quick-title';
+quick.setAttribute('aria-labelledby',quickTitle.id);
+const quickActions=make('div');
+quickActions.className='pad-quick-actions';
+const musicPanel=make('div'),musicControls=make('div'),musicDock=make('div');
+musicPanel.id='pad-music-panel';
+musicPanel.hidden=true;
+musicControls.className='pad-music-actions';
+musicDock.id='pad-music-dock';
+let musicHome=null;
+const browsingMusic=()=>quick.open&&!musicPanel.hidden;
+const setDockHost=host=>window.dispatchEvent(new CustomEvent('jam-music-overlay',{detail:host}));
 let blocked=false,held=null,closing=false,primary=null,preferred=null,lastStatus='',lastFrame=null,lastPads=[];
 const disconnected=new Set();
 const gameFrame=()=>document.querySelector('#player-frame iframe');
@@ -60,19 +92,84 @@ function forward(pads,pad,suppressed){const target=gameFrame();if(!target)return
 function block(on){blocked=!!on;forward(lastPads,lastPads.find(p=>padKey(p)===primary),blocked)}
 const say=()=>{now.textContent=$('music-now-title')?.textContent?'♪ '+$('music-now-title').textContent:'No music playing'};
 function volume(d){const v=$('music-volume');if(!v)return;v.value=String(Math.max(0,Math.min(1,Number(v.value)+d)));v.dispatchEvent(new Event('input',{bubbles:true}))}
-const resume=()=>{closing=true;quick.close()};
-quick.addEventListener('close',()=>{closing=true;light(null)});
-const entry=(text,act)=>{const b=make('button',text);b.type='button';b.className='secondary';b.onclick=()=>{act();setTimeout(say,300)};qbody.append(b)};
-qbody.append(make('h2','QUICK MENU'),now);
-const exitHelp=make('p','Return shortcut: hold Select + Start for 1 second · Ctrl + Shift + Backspace. Save in WebRetro before exiting.');exitHelp.id='pad-exit-help';qbody.append(exitHelp);
-entry('Resume game',resume);
+const resume=()=>{closing=true;restoreMusicHome();quick.close()};
+quick.addEventListener('close',()=>{
+ if(quick.open)return;
+ closing=true;
+ restoreMusicHome();
+ light(null);
+});
+const entry=(text,act,container=quickActions)=>{
+ const button=make('button',text);
+ button.type='button';
+ button.className='secondary';
+ button.onclick=()=>{act();setTimeout(say,300)};
+ container.append(button);
+ return button;
+};
+quickActions.append(now);
+const resumeButton=entry('Resume game',resume);
+const browseButton=entry('Browse soundtracks',openMusicBrowser);
 entry('Play / pause music',()=>{if($('music-now-title')?.textContent)$('music-toggle').click();else $('music-shuffle-all')?.click()});
 entry('Next track',()=>$('music-next')?.click());entry('Previous track',()=>$('music-previous')?.click());entry('Shuffle all music',()=>$('music-shuffle-all')?.click());
 entry('Music quieter',()=>volume(-.1));entry('Music louder',()=>volume(.1));
 entry('Mute game while music plays: on / off',()=>$('music-mute-game')?.click());
 entry('Exit to main menu',()=>{resume();$('return-menu').click()});
+const exitHelp=make('p','Return shortcut: hold Select + Start for 1 second · Ctrl + Shift + Backspace. Save in WebRetro before exiting.');
+exitHelp.id='pad-exit-help';
+quickActions.append(exitHelp);
+entry('Back to quick menu',()=>{
+ restoreMusicHome();
+ say();
+ light(browseButton);
+},musicControls);
+const returnToGame=entry('Back to game',resume,musicControls);
+musicPanel.append(musicControls,musicDock);
+qbody.append(quickTitle,quickActions,musicPanel);
 quick.append(qbody);document.body.append(quick);
-function openQuick(){if(quick.open||!running())return;block(true);say();quick.showModal();light(qbody.querySelector('button'))}
+function restoreMusicHome(){
+ if(!musicHome)return;
+ const {page,parent,next,hidden}=musicHome;
+ parent.insertBefore(page,next?.parentElement===parent?next:null);
+ page.hidden=hidden;
+ musicHome=null;
+ musicPanel.hidden=true;
+ quickActions.hidden=false;
+ quick.classList.remove('pad-quick-browsing');
+ quickTitle.textContent='Quick menu';
+ setDockHost(null);
+}
+function openMusicBrowser(){
+ if(!running())return;
+ if(!quick.open)openQuick();
+ if(!quick.open||browsingMusic())return;
+ const page=$('music');
+ if(!page?.parentElement)return;
+ musicHome={page,parent:page.parentElement,next:page.nextSibling,hidden:page.hidden};
+ musicPanel.append(page);
+ page.hidden=false;
+ quickActions.hidden=true;
+ musicPanel.hidden=false;
+ quick.classList.add('pad-quick-browsing');
+ quickTitle.textContent='Soundtracks';
+ setDockHost(musicDock);
+ zone=0;
+ const list=musicList();
+ const selected=list.findIndex(button=>button.getAttribute('aria-pressed')==='true');
+ at=Math.max(0,selected);
+ light(list[at]||returnToGame);
+}
+function openQuick(){
+ if(quick.open||!running()||document.querySelector('dialog[open]'))return;
+ block(true);
+ say();
+ quick.showModal();
+ light(resumeButton);
+}
+$('player-music')?.addEventListener('click',openMusicBrowser);
+window.addEventListener('jam-player-state',()=>{
+ if(!running()&&quick.open)resume();
+});
 function readPads(webretro){
  let top=[],inner=[];
  try{top=navigator.getGamepads?.()||[]}catch{}
@@ -115,14 +212,16 @@ function frame(time){
  const down=pad.buttons.map(b=>b.pressed),hit=i=>down[i]&&!was[i],ax=i=>pad.axes[i]||0,where=page();
  const dx=down[14]||ax(0)<-.6?-1:down[15]||ax(0)>.6?1:0,dy=down[12]||ax(1)<-.6?-1:down[13]||ax(1)>.6?1:0;
  if(!dx&&!dy)next=0;else if(time>next){move(dy?0:dx,dy);next=time+(next?110:320)}
- if(down.some(Boolean)||dx||dy){hint.hidden=false;if(hint.parentElement!==root())root().append(hint);const text=(HINTS[page()]||'↕ Move   ✕ Select   ○ Back')+(root()===document.body?'   L1/R1 Tabs':'');if(hint.textContent!==text)hint.textContent=text}
+ if(down.some(Boolean)||dx||dy){hint.hidden=false;if(hint.parentElement!==root())root().append(hint);const text=(HINTS[browsingMusic()?'music':page()]||'↕ Move   ✕ Select   ○ Back')+(root()===document.body?'   L1/R1 Tabs':'');if(hint.textContent!==text)hint.textContent=text}
  if(Math.hypot(ax(2),ax(3))>.2){pointerIdle.move(time);const speed=v=>v*Math.abs(v)*30;x=Math.max(0,Math.min(innerWidth-2,x+speed(ax(2))));y=Math.max(0,Math.min(innerHeight-2,y+speed(ax(3))));if(cursor.parentElement!==root())root().append(cursor);cursor.style.left=x+'px';cursor.style.top=y+'px';
-  if(y<30||y>innerHeight-30)(document.elementFromPoint(x,y<30?60:innerHeight-60)?.closest('#game-menu,.dialog-content')||window).scrollBy(0,y<30?-12:12)}
+  if(y<30||y>innerHeight-30)(document.elementFromPoint(x,y<30?60:innerHeight-60)?.closest('#music-track-scroll,#music-albums,#game-menu,.dialog-content')||window).scrollBy(0,y<30?-12:12)}
  cursor.hidden=!pointerIdle.visible(time);
  if(hit(0)){if(where==='collection'&&!focus?.closest('nav'))play();else press(focus||document.activeElement)}
- if(hit(1)&&quick.open)resume();else if(hit(1)){const d=document.querySelector('dialog[open]');if(d)d.close();else if(pushed)history.back();light(null)}
- if(hit(2)){if(where==='collection'&&shown($('game-ost')))$('game-ost').click();else if(where==='music')$('music-toggle').click()}
- if(hit(3)){if(where==='collection'&&shown($('game-info')))$('game-info').click();else if(where==='music')$('music-shuffle-view').click()}
+ if(hit(1)&&browsingMusic()){restoreMusicHome();say();light(browseButton)}
+ else if(hit(1)&&quick.open)resume();
+ else if(hit(1)){const d=document.querySelector('dialog[open]');if(d)d.close();else if(pushed)history.back();light(null)}
+ if(hit(2)){if(where==='collection'&&shown($('game-ost')))$('game-ost').click();else if(where==='music'||browsingMusic())$('music-toggle').click()}
+ if(hit(3)){if(where==='collection'&&shown($('game-info')))$('game-info').click();else if(where==='music'||browsingMusic())$('music-shuffle-view').click()}
  if(hit(4))switchTab(-1);if(hit(5))switchTab(1);
  if(hit(6))$('music-previous')?.click();if(hit(7))$('music-next')?.click();
  if(where!=='dialog'&&!running()){if(hit(8))navButton('Saves')?.click();if(hit(9))navButton('Controller')?.click()}
