@@ -1,0 +1,377 @@
+{
+  "source": "User-provided sonicjammed-main.zip, 27 December 2026",
+  "source_zip_sha256": "53f0ca7c9dd03ab793008e6ff86baedf80beeceba9b9dc91176562d5fd0bc12b",
+  "purpose": "Preservation of the user\u2019s current music, artwork, movies, engine files and existing data/configuration helpers. No media downloads or re-encoding.",
+  "files": [
+    {
+      "file": "artwork/mean-bean-machine.webp",
+      "bytes": 32406,
+      "sha256": "27ce35ea30b767d28031b3cd8e3cfced00bdacac10d7c0870e8c76b313e73256"
+    },
+    {
+      "file": "artwork/sonic-1-2013.webp",
+      "bytes": 16784,
+      "sha256": "b913ee5f4f512b14d8c0cd8e763703320323b851f44d99344c1864793f547f02"
+    },
+    {
+      "file": "artwork/sonic-1-8-bit.webp",
+      "bytes": 25388,
+      "sha256": "be3b0493896782edfd53a3a61144786630b43527ff14e1b0755a17a2c5bc008f"
+    },
+    {
+      "file": "artwork/sonic-1-mega-drive.webp",
+      "bytes": 20628,
+      "sha256": "029fe229c261b68859e4aca89732eda6c3eb4138db04b0f81eab44ae3a5c6b84"
+    },
+    {
+      "file": "artwork/sonic-2-2013.webp",
+      "bytes": 17990,
+      "sha256": "98f8c99892a94e03b49ac2b754b9c9bcacae8cc62aadc6f24f6c5fc49cc6adcc"
+    },
+    {
+      "file": "artwork/sonic-2-8-bit.webp",
+      "bytes": 22876,
+      "sha256": "9567855c5ede2c64ed9676e18ff4a8be8df5c51ebfec5101255e4a58da08aa6a"
+    },
+    {
+      "file": "artwork/sonic-2-mega-drive.webp",
+      "bytes": 21512,
+      "sha256": "1d46c362ab05ad8a0a0dc43cce30fe18310fb4fe5afb8002d1e6ae4060d34d72"
+    },
+    {
+      "file": "artwork/sonic-3-air.webp",
+      "bytes": 25174,
+      "sha256": "ed8b2888134ec04944e16afa32d7af5fd22a6ab93e88a1b47b53e0ad123f934e"
+    },
+    {
+      "file": "artwork/sonic-3-and-knuckles.webp",
+      "bytes": 32628,
+      "sha256": "f9bc4c4cc373704ec5117cfb695149693ed802d8df05fa6de8b0a9b8dc4cc177"
+    },
+    {
+      "file": "artwork/sonic-3.webp",
+      "bytes": 36090,
+      "sha256": "4df0da317bc55c9ab22c0dd988ac8ca3f5a86d49c5e6516ca02db4ce49127dec"
+    },
+    {
+      "file": "artwork/sonic-3d-blast.webp",
+      "bytes": 19936,
+      "sha256": "62b83e113015e2912e0453e063b6d65f5a445fcd5e9d9ff3a1ad0360a7077664"
+    },
+    {
+      "file": "artwork/sonic-4-episode-1.webp",
+      "bytes": 22092,
+      "sha256": "54072839dd9e6cbaa65f4d3bd957fdf5ecebae98cc9bef304a976ddd223824a5"
+    },
+    {
+      "file": "artwork/sonic-advance-2.webp",
+      "bytes": 26396,
+      "sha256": "79f6e987cff9a8e6118ad2983779db7722450fe3876e249a9384cab23433e852"
+    },
+    {
+      "file": "artwork/sonic-advance-3.webp",
+      "bytes": 30372,
+      "sha256": "4bc3c5fe46d21351c9e329122ad3f4defe0b06260840c259f1c6e0676f397034"
+    },
+    {
+      "file": "artwork/sonic-advance.webp",
+      "bytes": 24912,
+      "sha256": "b475535a48a4d935d7450c2d181a4f9db716e6e30be0dd79a4367225f692fd6f"
+    },
+    {
+      "file": "artwork/sonic-and-knuckles.webp",
+      "bytes": 12172,
+      "sha256": "ce52aca71e89533159d0faa88c06031a88593bf43d019fa8c6e2d0685ed7501c"
+    },
+    {
+      "file": "artwork/sonic-battle.webp",
+      "bytes": 31428,
+      "sha256": "04bd2eae063bec9db850516159bda05e4cb25badef1444c8a68f3e3026c8b760"
+    },
+    {
+      "file": "artwork/sonic-blast.webp",
+      "bytes": 18340,
+      "sha256": "47d0cf6d85e1ac7b3ea1e6bf74fb1eb6415e3af1c09089131cf2671c7e6d0f98"
+    },
+    {
+      "file": "artwork/sonic-cd.webp",
+      "bytes": 15044,
+      "sha256": "94a2c8a916eed646e11b6dc7259472ef2a2659ee0b843b18b21e208a884a34ea"
+    },
+    {
+      "file": "artwork/sonic-chaos.webp",
+      "bytes": 36832,
+      "sha256": "f5615502799544e0cd0e1c15707ab8a829e8094ee36601002f4d8c8baad6ff63"
+    },
+    {
+      "file": "artwork/sonic-drift-2.webp",
+      "bytes": 28664,
+      "sha256": "2ba0c94a3bc94bc5c90908e3dfb343cd18b99757d8f28b9a37e839c90c791ab8"
+    },
+    {
+      "file": "artwork/sonic-drift.webp",
+      "bytes": 20546,
+      "sha256": "4177a83f2443738d35e1d891a817cbfb717c1bd8014abf288335cebfc7acbea8"
+    },
+    {
+      "file": "artwork/sonic-genesis.webp",
+      "bytes": 21514,
+      "sha256": "7a12bf597ad162585a167461cfe2efd3906b3672cff49d0733ec047ea7004ae4"
+    },
+    {
+      "file": "artwork/sonic-labyrinth.webp",
+      "bytes": 22288,
+      "sha256": "89f40fb9e745d4033bd0a460ec42eff74fef6d73e8945110613f1bb4a15264ca"
+    },
+    {
+      "file": "artwork/sonic-mania-plus.webp",
+      "bytes": 24420,
+      "sha256": "e1214f3495655afcc508bc049c7851a7a18496c17665594f82c593308d3466d5"
+    },
+    {
+      "file": "artwork/sonic-pinball-party.webp",
+      "bytes": 30236,
+      "sha256": "ade0a085e4b639f942731496849b0454de2d146a6c78261213dd8576f26ab7d2"
+    },
+    {
+      "file": "artwork/sonic-pocket-adventure.webp",
+      "bytes": 26308,
+      "sha256": "5ebe86029fb9397f70de05d766ce8696df134d5efbac3e5054fb2daf2fb94e85"
+    },
+    {
+      "file": "artwork/sonic-spinball.webp",
+      "bytes": 28020,
+      "sha256": "2f16612901e983184d32b87dff337360f1813bdde795c5424df7add9f60c2b5d"
+    },
+    {
+      "file": "artwork/sonic-triple-trouble.webp",
+      "bytes": 26290,
+      "sha256": "adff968e338b9632f5866df9d00b9eb7df81988b82c44b94f71ac8e97a116829"
+    },
+    {
+      "file": "artwork/tails-adventure.webp",
+      "bytes": 29500,
+      "sha256": "3e10189edaa09af4f0ad4ccf2794205303d077eb3d284f56f13c979b0c2bc3a6"
+    },
+    {
+      "file": "artwork/tails-skypatrol.webp",
+      "bytes": 27252,
+      "sha256": "0d9617d1db623e5f6c679625b3823d5078d13e1dd4547ae8f2e3229d71c0cdd0"
+    },
+    {
+      "file": "fonts/Inter-400.woff",
+      "bytes": 161324,
+      "sha256": "ce223b49d7258de2f0f4a4c0ef0ca2b045548585886ca7c5dc6b03b854e5ca48"
+    },
+    {
+      "file": "fonts/Inter-700.woff",
+      "bytes": 166100,
+      "sha256": "71a34d46dea15bb8e3d29db690786158a32b425fc3848104948e5f44352ffdcc"
+    },
+    {
+      "file": "fonts/OFL-Inter.txt",
+      "bytes": 4377,
+      "sha256": "5b9321a4298cfeb6b34354164a1c3afc3db114569984c502b9b35d988fd58c57"
+    },
+    {
+      "file": "game-info.mjs",
+      "bytes": 7324,
+      "sha256": "f4166f78668563f649ea4422fd1c501fb62aaae66cc4e6e92821432b17551222"
+    },
+    {
+      "file": "music-catalogue.json",
+      "bytes": 668590,
+      "sha256": "5e879dd9ffc183abec6f87b0d9394750b28ed40c141586918aae0260a6e5d4e8"
+    },
+    {
+      "file": "music-core.mjs",
+      "bytes": 2349,
+      "sha256": "2d3f649d834721115457a2f6fbc3a11fc8753aa77d6fd0bf2eb02a3ce9fa0b32"
+    },
+    {
+      "file": "music-store.mjs",
+      "bytes": 1708,
+      "sha256": "f504330aff318b46864f9f4aa8e8c054e7de8486b13b9dceecd8cca850a35876"
+    },
+    {
+      "file": "music-ui.mjs",
+      "bytes": 22136,
+      "sha256": "953bac2c80110d24de4964ccb6249a9ac9baa841b9a50ed8a536623ddc49e30a"
+    },
+    {
+      "file": "music.css",
+      "bytes": 9694,
+      "sha256": "8330cc140b7e8aaf95bd1fd22f27a91f7f2d07386241147397176194026790a8"
+    },
+    {
+      "file": "native-engines.json",
+      "bytes": 4982,
+      "sha256": "5d161b669de5920d1e4c786898d85be55eafa9683d00cac3107724de9dc1a134"
+    },
+    {
+      "file": "pad-map.mjs",
+      "bytes": 1172,
+      "sha256": "d5edb1ca3a419d64e205dd24d4ec7398175971a5626a6fc0ebfc2b492c54a67e"
+    },
+    {
+      "file": "play-history.mjs",
+      "bytes": 2205,
+      "sha256": "5d46970b6c6e3e0fbc279723d59808d9c35ba8d769ebc4e0dcace699b927228b"
+    },
+    {
+      "file": "save-manager.mjs",
+      "bytes": 6858,
+      "sha256": "5b2978d747e246b91f6e68d7efb060b35bb52e30b469dff000f6dd70fe8f4ca5"
+    },
+    {
+      "file": "vendor/cd/engine.js",
+      "bytes": 451576,
+      "sha256": "4bc3c2884f5c8b287564f42c5a987a974fe3870aa36b87f2ab495a3b4747cb5d"
+    },
+    {
+      "file": "vendor/cd/index.wasm",
+      "bytes": 10846515,
+      "sha256": "d1af78aa84d6675070c3404dc9fa7cbb1044b767d2c5d8a572cc27f8f5742982"
+    },
+    {
+      "file": "vendor/native-v14/cd/engine.js",
+      "bytes": 458944,
+      "sha256": "f11235d6826d20647bfcdb1242248fe8d06d6deec6337e860556d730891348c3"
+    },
+    {
+      "file": "vendor/native-v14/cd/engine.wasm",
+      "bytes": 4361697,
+      "sha256": "1a2877dfb038c782b1d12badddc04f094f888f57ca2eb5b191793b7af6038eb2"
+    },
+    {
+      "file": "vendor/native-v14/s1/engine.js",
+      "bytes": 435405,
+      "sha256": "ac459ae7fe603cc02b6a371068d9420df0c48fcff7795a7934425a95e03c1c73"
+    },
+    {
+      "file": "vendor/native-v14/s1/engine.wasm",
+      "bytes": 2236290,
+      "sha256": "a1ec5152283f45f422cf30583cdb4f4906bd4e413665ff9ee42adf0a779fed95"
+    },
+    {
+      "file": "vendor/native-v14/s2/engine.js",
+      "bytes": 435405,
+      "sha256": "ac459ae7fe603cc02b6a371068d9420df0c48fcff7795a7934425a95e03c1c73"
+    },
+    {
+      "file": "vendor/native-v14/s2/engine.wasm",
+      "bytes": 2236290,
+      "sha256": "712597e76ab494ce2e372a209f2a76f100a004be84470793b7008186085cac6e"
+    },
+    {
+      "file": "vendor/native-v15/cd/engine.js",
+      "bytes": 458944,
+      "sha256": "f11235d6826d20647bfcdb1242248fe8d06d6deec6337e860556d730891348c3"
+    },
+    {
+      "file": "vendor/native-v15/cd/engine.wasm",
+      "bytes": 4361697,
+      "sha256": "1a2877dfb038c782b1d12badddc04f094f888f57ca2eb5b191793b7af6038eb2"
+    },
+    {
+      "file": "vendor/native-v15/s1/engine.js",
+      "bytes": 435405,
+      "sha256": "ac459ae7fe603cc02b6a371068d9420df0c48fcff7795a7934425a95e03c1c73"
+    },
+    {
+      "file": "vendor/native-v15/s1/engine.wasm",
+      "bytes": 2236290,
+      "sha256": "9ffacecb75cd2f23e37d1f7d44fabf4a5f1095fca8c65fc080426757064ae4af"
+    },
+    {
+      "file": "vendor/native-v15/s2/engine.js",
+      "bytes": 435405,
+      "sha256": "ac459ae7fe603cc02b6a371068d9420df0c48fcff7795a7934425a95e03c1c73"
+    },
+    {
+      "file": "vendor/native-v15/s2/engine.wasm",
+      "bytes": 2236290,
+      "sha256": "e1c52ca616529e3c9fac152526e0057c7d01e5c0930970fc1b1b972e09ea0547"
+    },
+    {
+      "file": "vendor/native-v17/cd/engine.js",
+      "bytes": 459193,
+      "sha256": "8b5220d3f798bb8707cf53b556eb8e4e907888c071104d4cc9e8f1e6b80c2e8c"
+    },
+    {
+      "file": "vendor/native-v17/cd/engine.wasm",
+      "bytes": 4361697,
+      "sha256": "fe49ed41f63440ec840516ef880518d17a7bbcd38f7ed477930a0ca61d7739ec"
+    },
+    {
+      "file": "vendor/native-v18/s1/engine.js",
+      "bytes": 435511,
+      "sha256": "9cad5aa84770a4c1163134d26971221c3b7e9c6cef92b3ac5390b7f18ac8611d"
+    },
+    {
+      "file": "vendor/native-v18/s1/engine.wasm",
+      "bytes": 2236290,
+      "sha256": "f7a64cdc277e28deec2385ee76d1df9f3efed0bed2bdf219c4808994076847d3"
+    },
+    {
+      "file": "vendor/native-v18/s2/engine.js",
+      "bytes": 435511,
+      "sha256": "9cad5aa84770a4c1163134d26971221c3b7e9c6cef92b3ac5390b7f18ac8611d"
+    },
+    {
+      "file": "vendor/native-v18/s2/engine.wasm",
+      "bytes": 2236290,
+      "sha256": "0d45affeb187d9bfa968e83d5d8cb52ae9ce2967a6feb37ddfdf012f4cd1845a"
+    },
+    {
+      "file": "vendor/s1/engine.js",
+      "bytes": 427918,
+      "sha256": "8521d71b947f97b09b539ebc51c8220127dd8c7caff4049fcb9db85adae72594"
+    },
+    {
+      "file": "vendor/s1/index.wasm",
+      "bytes": 8435232,
+      "sha256": "1547c6a7ef802e0e6d862a792537d73b44a139c260c195c6c7723d5aa343bde3"
+    },
+    {
+      "file": "vendor/s2/engine.js",
+      "bytes": 427918,
+      "sha256": "8521d71b947f97b09b539ebc51c8220127dd8c7caff4049fcb9db85adae72594"
+    },
+    {
+      "file": "vendor/s2/index.wasm",
+      "bytes": 8435232,
+      "sha256": "1ad0144b7993d3ee9b7f0f6b49061b351abea528387cabae11f12893b7d6580f"
+    },
+    {
+      "file": "videos/cd/Bad_Ending.mp4",
+      "bytes": 4019102,
+      "sha256": "7345f552ff5cc5c71f183ae573d9ff6c681fee903b58b63ae7a88d477eb854e4"
+    },
+    {
+      "file": "videos/cd/Bad_EndingUS.mp4",
+      "bytes": 4011859,
+      "sha256": "036aacbee7fe9ff082842d0458e83b9a3bb2e21fc93c36834baeffcfb93c121f"
+    },
+    {
+      "file": "videos/cd/Good_Ending.mp4",
+      "bytes": 3997122,
+      "sha256": "cbb0f99314081fd08c3a21f22b5fb7366dbe21e553c0f9c29a199b2096de8a8e"
+    },
+    {
+      "file": "videos/cd/Good_EndingUS.mp4",
+      "bytes": 3945754,
+      "sha256": "0c6e27b2208a4dab53b463a8a65735631423712073e1c62faf8e4814951dddfa"
+    },
+    {
+      "file": "videos/cd/Opening.mp4",
+      "bytes": 3811781,
+      "sha256": "a76eedb6d93fb544e638c98fc1fdbf9df42ed4f9f9572255c55df04c7c849cd1"
+    },
+    {
+      "file": "videos/cd/OpeningUS.mp4",
+      "bytes": 3832631,
+      "sha256": "bcc4021b688b973e8ea83054645e8abe6288012857b5b9836fd5dcbca795c9dd"
+    }
+  ]
+}

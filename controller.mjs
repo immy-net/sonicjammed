@@ -1,4 +1,5 @@
 import {KEY,KEYS,BUTTONS,DEFAULTS,loadMap} from './pad-map.mjs';
+import {padKey,padActive,mergeGamepads,selectPrimary,snapshotPad,createExitGesture,createCursorIdle} from './gamepad-state.mjs?v=1';
 const $=id=>document.getElementById(id),make=(tag,text)=>{const el=document.createElement(tag);if(text)el.textContent=text;return el};
 const running=()=>document.body.classList.contains('game-is-running'),tab=p=>document.querySelector('nav button[data-page="'+p+'"]');
 
@@ -15,16 +16,17 @@ surprise.onclick=()=>{const select=$('files-game'),ids=[...select.options].map(o
 
 // Button settings.
 const dialog=make('dialog'),top=make('div'),body=make('div'),close=make('button','×'),reset=make('button','RESET DEFAULTS');top.className='dialog-top';body.className='dialog-content';close.className='close';close.type=reset.type='button';close.setAttribute('aria-label','Close controller settings');reset.className='secondary';top.append(make('h2','CONTROLLER'),close);
-body.append(make('p','Button mapping for Sonic 1, 2 and CD. D-pad and left stick are the arrow keys.'));
+const connection=make('p','Press a controller button to connect.');connection.id='pad-controller-status';connection.setAttribute('role','status');body.append(connection,make('p','Button mapping for Sonic 1, 2 and CD. D-pad and left stick are the arrow keys. WebRetro automatically receives the active controller as Player 1.'));
 const selects=Object.entries(BUTTONS).map(([i,name])=>{const label=make('label',name+' presses '),s=make('select');for(const k in KEYS)s.add(new Option(k,k));label.style.display='block';label.append(s);body.append(label);s.onchange=()=>{try{localStorage.setItem(KEY,JSON.stringify({...loadMap(),[i]:s.value}))}catch{}};return [i,s]});
 const fill=map=>selects.forEach(([i,s])=>s.value=map[i]);
 reset.onclick=()=>{try{localStorage.removeItem(KEY)}catch{}fill(DEFAULTS)};close.onclick=()=>dialog.close();
-body.append(reset,make('p','In a game, click the touchpad or hold Create for the quick menu (music and exit). '),make('p','Menus: D-pad or left stick moves, ✕ selects, ○ goes back, L1 and R1 switch tabs, right stick moves the pointer, click it to press.'));dialog.append(top,body);document.body.append(dialog);
+body.append(reset,make('p','In a game, click the touchpad or hold Select / View / Create for the quick menu. Hold Select + Start (View + Menu / Create + Options) together for one second to return to the Games menu. Keyboard: Ctrl + Shift + Backspace. Save in WebRetro’s Saves / States menu before exiting.'),make('p','Menus: D-pad or left stick moves, ✕ selects, ○ goes back, L1 and R1 switch tabs, right stick moves the pointer, click it to press. The pointer hides after one second without movement.'));dialog.append(top,body);document.body.append(dialog);
 const open=make('button','Controller');open.type='button';open.onclick=()=>{fill(loadMap());dialog.showModal()};document.querySelector('nav').append(open);
 
 // Menu navigation. DualSense: 0 ✕, 1 ○, 2 □, 3 △, 4 L1, 5 R1, 6 L2, 7 R2, 8 Create, 9 Options, 11 R3.
 const cursor=make('div'),hint=make('div');cursor.id='pad-cursor';hint.id='pad-hint';cursor.hidden=hint.hidden=true;document.body.append(hint);
 let x=innerWidth/2,y=innerHeight/2,was=[],next=0,focus=null,zone=1,at=0;
+const pointerIdle=createCursorIdle(),exitGesture=createExitGesture();
 const root=()=>[...document.querySelectorAll('dialog[open]')].pop()||document.body;
 const shown=el=>el&&!el.disabled&&el.getClientRects().length&&!el.closest('[hidden]');
 const items=()=>[...root().querySelectorAll('button,a[href],input,select,summary,[tabindex="0"]')].filter(shown);
@@ -46,20 +48,23 @@ function play(){const start=$('start-game');if(!start.disabled&&start.textConten
 function switchTab(d){if(root()!==document.body)return;const tabs=[...document.querySelectorAll('nav button')];let i=tabs.indexOf(focus);if(i<0)i=tabs.findIndex(t=>t.hasAttribute('aria-current'));const tab=tabs[(i+d+tabs.length)%tabs.length];zone=1;at=0;if(tab.dataset.page)tab.click();light(tab);scrollTo({top:0,behavior:'smooth'})}
 const navButton=text=>[...document.querySelectorAll('nav button')].find(b=>b.textContent===text);
 const HINTS={collection:'↕ Game   ↔ Platform   ✕ Play   □ Soundtrack   △ History',music:'↕ Browse   ↔ Lists   ✕ Select   □ Play/pause   △ Shuffle   L2/R2 Track',dialog:'↕ Move   ↔ Change   ✕ Select   ○ Close'};
-document.addEventListener('mousemove',()=>{light(null);hint.hidden=true});
-// In-game quick menu: touchpad click, or hold Create. The game gets no input while it is open.
+document.addEventListener('mousemove',()=>{light(null);hint.hidden=true;pointerIdle.hide();cursor.hidden=true});
+// In-game quick menu: owned native/WebRetro frames receive neutral input while open.
 const quick=make('dialog'),qbody=make('div'),now=make('p');quick.id='pad-quick';qbody.className='dialog-content';
-let blocked=null,held=0,closing=false;
+let blocked=false,held=null,closing=false,primary=null,preferred=null,lastStatus='',lastFrame=null,lastPads=[];
+const disconnected=new Set();
 const gameFrame=()=>document.querySelector('#player-frame iframe');
 const frameDoc=()=>{try{return gameFrame()?.contentDocument}catch{return null}};
 const frameStart=()=>[...frameDoc()?.querySelectorAll('#native-start,#start')||[]].find(shown);
-function block(on){try{if(on){blocked=gameFrame()?.contentWindow.navigator;if(blocked)Object.defineProperty(blocked,'getGamepads',{configurable:true,value:()=>[]})}else if(blocked){delete blocked.getGamepads;blocked=null}}catch{blocked=null}}
+function forward(pads,pad,suppressed){const target=gameFrame();if(!target)return;const state={pads:pads.map(snapshotPad),primary:padKey(pad),blocked:suppressed};try{if(target.contentWindow.location.origin===location.origin)target.contentWindow.JamGamepads?.update(state)}catch{}}
+function block(on){blocked=!!on;forward(lastPads,lastPads.find(p=>padKey(p)===primary),blocked)}
 const say=()=>{now.textContent=$('music-now-title')?.textContent?'♪ '+$('music-now-title').textContent:'No music playing'};
 function volume(d){const v=$('music-volume');if(!v)return;v.value=String(Math.max(0,Math.min(1,Number(v.value)+d)));v.dispatchEvent(new Event('input',{bubbles:true}))}
 const resume=()=>{closing=true;quick.close()};
 quick.addEventListener('close',()=>{closing=true;light(null)});
 const entry=(text,act)=>{const b=make('button',text);b.type='button';b.className='secondary';b.onclick=()=>{act();setTimeout(say,300)};qbody.append(b)};
 qbody.append(make('h2','QUICK MENU'),now);
+const exitHelp=make('p','Return shortcut: hold Select + Start for 1 second · Ctrl + Shift + Backspace. Save in WebRetro before exiting.');exitHelp.id='pad-exit-help';qbody.append(exitHelp);
 entry('Resume game',resume);
 entry('Play / pause music',()=>{if($('music-now-title')?.textContent)$('music-toggle').click();else $('music-shuffle-all')?.click()});
 entry('Next track',()=>$('music-next')?.click());entry('Previous track',()=>$('music-previous')?.click());entry('Shuffle all music',()=>$('music-shuffle-all')?.click());
@@ -67,23 +72,34 @@ entry('Music quieter',()=>volume(-.1));entry('Music louder',()=>volume(.1));
 entry('Mute game while music plays: on / off',()=>$('music-mute-game')?.click());
 entry('Exit to main menu',()=>{resume();$('return-menu').click()});
 quick.append(qbody);document.body.append(quick);
-function openQuick(){block(true);say();quick.showModal();light(qbody.querySelector('button'))}
-function getPad(){const top=[...navigator.getGamepads()].find(Boolean),busy=p=>p&&(p.buttons.some(b=>b.pressed)||p.axes.some(a=>Math.abs(a)>.3));if(busy(top))return top;try{const inner=[...gameFrame()?.contentWindow.navigator.getGamepads()||[]].find(Boolean);return busy(inner)?inner:top||inner}catch{return top}}
-function frame(time){requestAnimationFrame(frame);const pad=getPad();
- if(!pad||document.hidden){cursor.hidden=hint.hidden=true;light(null);was=[];return}
- const idle=!pad.buttons.some(b=>b.pressed);
+function openQuick(){if(quick.open||!running())return;block(true);say();quick.showModal();light(qbody.querySelector('button'))}
+function readPads(){let top=[],inner=[];try{top=navigator.getGamepads?.()||[]}catch{}try{const target=gameFrame()?.contentWindow;inner=target?.JamGamepads?.rawGamepads()||target?.navigator.getGamepads?.()||[]}catch{}return mergeGamepads(top,inner).filter(pad=>!disconnected.has(padKey(pad)))}
+window.addEventListener('gamepadconnected',event=>{preferred=padKey(event.gamepad);disconnected.delete(preferred)});
+window.addEventListener('gamepaddisconnected',event=>{disconnected.add(padKey(event.gamepad))});
+document.addEventListener('keydown',event=>{if(running()&&event.ctrlKey&&event.shiftKey&&!event.altKey&&!event.metaKey&&event.code==='Backspace'&&!event.repeat){event.preventDefault();event.stopImmediatePropagation();$('return-menu').click()}},true);
+window.addEventListener('message',event=>{if(event.origin!==location.origin||event.source!==gameFrame()?.contentWindow)return;if(event.data?.type==='jam-open-quick-menu')openQuick()});
+function frame(time){requestAnimationFrame(frame);lastPads=readPads();const pad=selectPrimary(lastPads,primary,preferred);preferred=null;
+ const identity=padKey(pad),changedPad=identity!==primary;if(changedPad){was=pad?pad.buttons.map(b=>!!b.pressed):[];next=0;held=null;primary=identity;light(null)}
+ const target=gameFrame(),changedFrame=target!==lastFrame;if(changedFrame){lastFrame=target;closing=false;blocked=false;held=null}
+ if((changedPad||changedFrame)&&pad&&running()&&!document.querySelector('dialog[open]'))try{target?.focus?.();target?.contentWindow?.document?.getElementById('canvas')?.focus?.({preventScroll:true})}catch{}
+ const status=pad?'Controller ready · Player 1 · '+pad.id:'Press a controller button to connect.';if(status!==lastStatus){connection.textContent=status;lastStatus=status}
+ if(quick.open&&!running())quick.close();
+ const idle=!padActive(pad),exit=exitGesture.update(pad,time,running()&&!document.hidden),modal=!!document.querySelector('dialog[open]');
  if(closing&&idle){closing=false;block(false);if(running())gameFrame()?.focus()}
- if(running()&&!quick.open){cursor.hidden=hint.hidden=true;const create=pad.buttons[8]?.pressed;held=create?held||time:0;
-  if(!closing&&(pad.buttons[17]?.pressed&&!was[17]||held&&time-held>600)){held=0;openQuick()}
+ forward(lastPads,pad,blocked||closing||modal||exit.held||document.hidden);
+ if(exit.fire){if(quick.open)resume();block(true);$('return-menu').click();was=pad.buttons.map(b=>b.pressed);return}
+ if(!pad||document.hidden){cursor.hidden=hint.hidden=true;pointerIdle.hide();light(null);was=[];return}
+ if(running()&&!modal){cursor.hidden=hint.hidden=true;pointerIdle.hide();const create=pad.buttons[8]?.pressed&&!pad.buttons[9]?.pressed;held=create?(held===null?time:held):null;
+  if(!closing&&!exit.held&&(pad.buttons[17]?.pressed&&!was[17]||held!==null&&time-held>600)){held=null;openQuick()}
   else if(pad.buttons[0]?.pressed&&!was[0])frameStart()?.click();
   was=pad.buttons.map(b=>b.pressed);return}
- if(quick.open&&!running())quick.close();
  const down=pad.buttons.map(b=>b.pressed),hit=i=>down[i]&&!was[i],ax=i=>pad.axes[i]||0,where=page();
  const dx=down[14]||ax(0)<-.6?-1:down[15]||ax(0)>.6?1:0,dy=down[12]||ax(1)<-.6?-1:down[13]||ax(1)>.6?1:0;
  if(!dx&&!dy)next=0;else if(time>next){move(dy?0:dx,dy);next=time+(next?110:320)}
  if(down.some(Boolean)||dx||dy){hint.hidden=false;if(hint.parentElement!==root())root().append(hint);const text=(HINTS[page()]||'↕ Move   ✕ Select   ○ Back')+(root()===document.body?'   L1/R1 Tabs':'');if(hint.textContent!==text)hint.textContent=text}
- if(Math.hypot(ax(2),ax(3))>.2){const speed=v=>v*Math.abs(v)*30;x=Math.max(0,Math.min(innerWidth-2,x+speed(ax(2))));y=Math.max(0,Math.min(innerHeight-2,y+speed(ax(3))));if(cursor.parentElement!==root())root().append(cursor);cursor.hidden=false;cursor.style.left=x+'px';cursor.style.top=y+'px';
+ if(Math.hypot(ax(2),ax(3))>.2){pointerIdle.move(time);const speed=v=>v*Math.abs(v)*30;x=Math.max(0,Math.min(innerWidth-2,x+speed(ax(2))));y=Math.max(0,Math.min(innerHeight-2,y+speed(ax(3))));if(cursor.parentElement!==root())root().append(cursor);cursor.style.left=x+'px';cursor.style.top=y+'px';
   if(y<30||y>innerHeight-30)(document.elementFromPoint(x,y<30?60:innerHeight-60)?.closest('#game-menu,.dialog-content')||window).scrollBy(0,y<30?-12:12)}
+ cursor.hidden=!pointerIdle.visible(time);
  if(hit(0)){if(where==='collection'&&!focus?.closest('nav'))play();else press(focus||document.activeElement)}
  if(hit(1)&&quick.open)resume();else if(hit(1)){const d=document.querySelector('dialog[open]');if(d)d.close();else if(pushed)history.back();light(null)}
  if(hit(2)){if(where==='collection'&&shown($('game-ost')))$('game-ost').click();else if(where==='music')$('music-toggle').click()}

@@ -1,6 +1,6 @@
 import {readSetting,writeSetting} from './rom-store.mjs';
 import {HOSTED} from './collection.mjs?v=18';
-import {launchPlan} from './launch-plan.mjs?v=18';
+import {launchPlan} from './launch-plan.mjs?v=27';
 import {createControlBar,controlsSummary,parseBindingRows,controlRows} from './player-controls.mjs?v=18';
 import {createPlayerViewport} from './player-viewport.mjs?v=18';
 const $=s=>document.querySelector(s);
@@ -27,7 +27,8 @@ function help(kind){
   if(activeGame?.id==='s4')p('Open Help & Options inside Sonic 4 to view its current action keys. Some menus and stages use mouse or touch.');
   if(active?.kind==='webretro')p('Use Controls → Keybinds in the player to view or change the actual keys. The footer updates when that table is opened.');
  }
- {const report=document.createElement('button');report.textContent='SAVE PLAYER REPORT';report.className='secondary';report.onclick=()=>{const target=ownedWindow(),canvas=target?.document?.getElementById('canvas'),data={game:activeGame?.id,viewport:viewport?.inspect(),browser:{devicePixelRatio:window.devicePixelRatio,visualViewport:window.visualViewport?{scale:window.visualViewport.scale,width:window.visualViewport.width,height:window.visualViewport.height}:null,frame:frame?.getBoundingClientRect?.().toJSON?.(),transform:frame?getComputedStyle(frame).transform:null,filter:frame?getComputedStyle(frame).filter:null},audio:target?.JamAudio?.report?.(),video:target?.JamNativeCompat?.inspect?.(),pause:target?.JamPlayer?.inspect?.(),keyboard:target?.JamWebretro?.inspect?.(),canvas:canvas?{width:canvas.width,height:canvas.height,displayWidth:canvas.clientWidth,displayHeight:canvas.clientHeight}:null};const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})),link=document.createElement('a');link.href=url;link.download='sonic-jammed-player-report.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),2000)};content.append(report)}
+ p('Return to the Games menu: hold Select + Start (View + Menu / Create + Options) for one second, or press Ctrl + Shift + Backspace. Save using WebRetro’s Saves / States menu first.');
+ {const report=document.createElement('button');report.textContent='SAVE PLAYER REPORT';report.className='secondary';report.onclick=()=>{const target=ownedWindow(),canvas=target?.document?.getElementById('canvas'),data={game:activeGame?.id,viewport:viewport?.inspect(),controller:target?.JamGamepads?.inspect?.(),browser:{devicePixelRatio:window.devicePixelRatio,visualViewport:window.visualViewport?{scale:window.visualViewport.scale,width:window.visualViewport.width,height:window.visualViewport.height}:null,frame:frame?.getBoundingClientRect?.().toJSON?.(),transform:frame?getComputedStyle(frame).transform:null,filter:frame?getComputedStyle(frame).filter:null},audio:target?.JamAudio?.report?.(),video:target?.JamNativeCompat?.inspect?.(),pause:target?.JamPlayer?.inspect?.(),keyboard:target?.JamWebretro?.inspect?.(),canvas:canvas?{width:canvas.width,height:canvas.height,displayWidth:canvas.clientWidth,displayHeight:canvas.clientHeight}:null};const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})),link=document.createElement('a');link.href=url;link.download='sonic-jammed-player-report.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),2000)};content.append(report)}
  dialog.showModal();
 }
 function ownedWindow(){try{return frame?.contentWindow?.location.origin===location.origin?frame.contentWindow:null}catch{return null}}
@@ -60,7 +61,7 @@ start.onclick=()=>{
  if(plan.kind==='webretro'){const launched=frame;readSetting('control-bindings-v14:'+g.system).then(rows=>{if(frame===launched&&Array.isArray(rows))bar?.setBindings(rows)}).catch(()=>{})}
  document.body.classList.add('game-is-running');window.dispatchEvent?.(new Event('jam-player-state'));$('#player-frame').append(frame);$('#player').hidden=false;viewport=createPlayerViewport($('#player-frame'),frame);$('#return-menu').focus();update();
 };
-function removeFrame(){viewport?.dispose();viewport=null;document.body.classList.remove('game-is-running');window.dispatchEvent?.(new Event('jam-player-state'));clearTimeout(closeTimer);frame?.remove();const lease=window.jamAudioLease;window.jamAudioLease=null;if(lease?.context?.state!=='closed')void lease?.context?.close?.().catch(()=>{});frame=null;active=null;activeGame=null;bar=null;closing=false;$('#player').hidden=true;$('#player-help').close();$('#player-controls').replaceChildren();$('#return-menu').disabled=false;$('#force-exit').hidden=true;$('#return-menu').textContent='RETURN TO MENU';update();start.focus()}
+function removeFrame(){viewport?.dispose();viewport=null;document.body.classList.remove('game-is-running');window.dispatchEvent?.(new Event('jam-player-state'));clearTimeout(closeTimer);frame?.remove();const lease=window.jamAudioLease;window.jamAudioLease=null;if(lease?.context?.state!=='closed')void lease?.context?.close?.().catch(()=>{});frame=null;active=null;activeGame=null;bar=null;closing=false;$('#player').hidden=true;$('#player-help').close();$('#player-controls').replaceChildren();$('#return-menu').disabled=false;$('#force-exit').hidden=true;$('#return-menu').textContent='RETURN TO MENU';update();document.querySelector('nav button[data-page="collection"]')?.click?.();start.focus()}
 $('#return-menu').onclick=()=>{
  if(!frame||closing)return;if(active.kind!=='native'){removeFrame();return}
  closing=true;$('#return-menu').disabled=true;$('#return-menu').textContent='SAVING…';frame.contentWindow.postMessage({type:'jam-close'},location.origin);
@@ -68,6 +69,7 @@ $('#return-menu').onclick=()=>{
 };
 window.addEventListener('message',e=>{
  if(e.origin!==location.origin||e.source!==frame?.contentWindow)return;
+ if(e.data?.type==='jam-return-menu'){$('#return-menu').click();return}
  if(e.data?.type==='jam-game-mute-status'){bar?.setMuted?.(e.data.status);return}
  if(e.data?.type==='jam-player-status'){bar?.setPause?.(e.data.status);return}
  if(e.data?.type==='jam-keyboard-status'&&active?.kind==='webretro'&&!e.data.configured){bar?.setBindings([]);bar?.setMessage('This WebRetro version did not expose its default-key configuration. Use Controls → Keybinds to inspect the current keys.');return}

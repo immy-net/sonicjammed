@@ -8,6 +8,6 @@ export function prepareWebretroHTML(html,base,bridge,scriptURL=null){
  html=html.replace(/<base\b[^>]*>/gi,'').replace(/<script\b[^>]*src=["'][^"']*pwa\.js["'][^>]*>\s*<\/script>/gi,'');
  html=html.replace(/<head\b[^>]*>/i,tag=>tag+'<base href="'+escape(baseURL.href)+'">');
  if(scriptURL){if(!scriptURL.startsWith('blob:'))throw Error('Invalid prepared emulator script.');html=html.replace(/(src=["'])(?:\.\/)?assets\/base\.js(?:\?[^"']*)?(["'])/i,(_,before,after)=>before+escape(scriptURL)+after)}
- return injectPlayerScripts(html,[new URL('./game-audio-mute.js?v=18',bridgeURL).href,new URL('./webretro-compat.js?v=14',bridgeURL).href,new URL('./audio-unlock.js?v=14',bridgeURL).href,new URL('./player-bridge.js?v=14',bridgeURL).href,bridgeURL.href]);
+ return injectPlayerScripts(html,[new URL('./gamepad-bridge.js?v=1',bridgeURL).href,new URL('./game-audio-mute.js?v=18',bridgeURL).href,new URL('./webretro-compat.js?v=14',bridgeURL).href,new URL('./audio-unlock.js?v=14',bridgeURL).href,new URL('./player-bridge.js?v=14',bridgeURL).href,bridgeURL.href]);
 }
 export function stableRomName(game,record){if(!/^[a-f0-9]{40}$/.test(record.sha1))throw Error('The stored ROM has not been identified. Re-import it.');return game.id+'-'+record.sha1+'.'+game.ext[0]}

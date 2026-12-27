@@ -1,3 +1,26 @@
+# Sonic Jammed controller update — Build 19
+
+Built from your current sonicjammed-main.zip. Your music integration and artwork
+are retained byte for byte.
+
+- Blue gradient controller focus, matching the Sonic CD selection card.
+- Right-stick cursor hides after one idle second.
+- Active controllers are handed to WebRetro as Player 1, including pads already
+  connected before launch, with input recovery and disconnect handling.
+- Quick menus neutralise input without disconnecting the pad.
+- Hold **Select + Start** (View + Menu / Create + Options) for one second to
+  return to Games. **Ctrl + Shift + Backspace** also works in owned players.
+  Native save acknowledgement is retained; save in WebRetro before exiting.
+
+Upload the extracted contents over your existing repository, keep browser site
+data, and hard-refresh to **BUILD 19**. See BUILD19-NOTES.md for the file list,
+controller details and verification limits. 109 regression checks pass; physical
+controller behaviour and the visual changes still need a live browser test.
+
+---
+
+## Previous release notes
+
 # Sonic Jammed music and pixel update — Build 18
 
 The new Music tab has the supplied 2,586-track catalogue grouped into 46 game

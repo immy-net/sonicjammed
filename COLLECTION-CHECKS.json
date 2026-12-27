@@ -1,16 +1,18 @@
 {
-  "build": "18-music-library-and-native-pixel-presentation",
-  "delivery": "Public Pages update with local-audio Music library, catalogue metadata, native S1/S2 pixel presentation in vendor/native-v18, retained Build 17 CD bridge and six compressed supplied MP4s. ROM/RSDK archives and catalogue MP3s excluded.",
+  "build": "19-controller-handoff-and-blue-focus",
+  "delivery": "Complete update from the supplied sonicjammed-main.zip. Music integration, artwork, movies and engine assets preserved; controller/launcher integration and focus styles updated.",
   "catalogue_entries": 39,
   "cartridge_entries": 33,
   "regions": "All database-listed regions and revisions of the supported titles; no country restriction.",
   "checks": {
-    "node_tests_passed": 102,
+    "node_tests_passed": 109,
     "first_party_javascript_syntax": "passed",
     "cover_artwork_included": true,
     "roms_and_rsdk_included": false,
     "user_provided_cutscene_mp4s_with_audio_included": true,
-    "external_catalogue_audio_included": false
+    "external_catalogue_audio_included": false,
+    "first_party_javascript_files_syntax_checked": 56,
+    "user_assets_preserved_byte_for_byte": 74
   },
   "tested_with": [
     "Synthetic ROM identity/metadata fixtures",
@@ -203,5 +205,15 @@
     ],
     "storage": "Separate project-scoped IndexedDB",
     "game_mute": "Native and owned WebRetro output gain; hosted games use their own settings"
+  },
+  "controller_update": {
+    "primary": "Active exposed controller normalised to slot zero / Player 1 in owned WebRetro frames",
+    "quick_menu": "Neutral connected pad; held-input release gate on resume",
+    "return": "Hold Select + Start for 1000 ms; Ctrl + Shift + Backspace in owned frames",
+    "cursor_idle_timeout_ms": 1000,
+    "configuration": "Player 1 joypad index zero and autodetection on; other settings retained",
+    "live_hardware_verified": false,
+    "upstream_core_verified": false,
+    "asset_manifest": "BUILD19-ASSET-CHECKS.json"
   }
 }
