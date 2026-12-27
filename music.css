@@ -7,3 +7,15 @@
 .music-track-art{float:left;width:40px;height:40px;object-fit:cover;margin-right:10px;border-radius:4px}
 
 .music-dock-info{padding-left:60px;min-height:48px;justify-content:center;background:var(--now-art,none) left center/48px 48px no-repeat}
+
+#music-now-artist{cursor:pointer;text-decoration:underline}
+#game-ost{justify-self:start;align-self:flex-start;margin:4px 0 8px}
+
+#game-info{justify-self:start;align-self:flex-start;margin:4px 8px 8px 0}
+
+#recent-games{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 8px}
+#recent-games[hidden]{display:none}
+#play-stats{margin:4px 0;font-size:.85em;opacity:.8}
+
+#pad-cursor{position:fixed;width:18px;height:18px;margin:-9px;border:3px solid #ffcc00;border-radius:50%;background:#0a2a8f99;pointer-events:none;z-index:9999}
+#pad-cursor[hidden]{display:none}
