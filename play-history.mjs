@@ -5,7 +5,7 @@ export const formatTime=ms=>{const m=Math.floor(ms/60000);return m<1?'under 1 mi
 if(typeof document!=='undefined'){
  const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch{return {}}},save=d=>{try{localStorage.setItem(KEY,JSON.stringify(d))}catch{}};
  const select=document.getElementById('files-game'),row=document.createElement('div'),stat=document.createElement('p');let active=null,mark=0,visible=true;
- row.id='recent-games';stat.id='play-stats';document.getElementById('game-menu').before(row);document.getElementById('game-subtitle').after(stat);
+ row.id='recent-games';stat.id='play-stats';document.querySelector('.selection').before(row);document.getElementById('game-subtitle').after(stat);
  const name=id=>[...select.options].find(o=>o.value===id)?.textContent.split(' / ').pop();
  function render(){
   const data=load(),ids=Object.keys(data).filter(name).sort((a,b)=>data[b].last-data[a].last).slice(0,4),mine=data[select.value];

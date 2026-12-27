@@ -19,28 +19,49 @@ body.append(make('p','Button mapping for Sonic 1, 2 and CD. D-pad and left stick
 const selects=Object.entries(BUTTONS).map(([i,name])=>{const label=make('label',name+' presses '),s=make('select');for(const k in KEYS)s.add(new Option(k,k));label.style.display='block';label.append(s);body.append(label);s.onchange=()=>{try{localStorage.setItem(KEY,JSON.stringify({...loadMap(),[i]:s.value}))}catch{}};return [i,s]});
 const fill=map=>selects.forEach(([i,s])=>s.value=map[i]);
 reset.onclick=()=>{try{localStorage.removeItem(KEY)}catch{}fill(DEFAULTS)};close.onclick=()=>dialog.close();
-body.append(reset,make('p','Menus: left stick or D-pad moves, A selects, B goes back, right stick moves the pointer, click it to press.'));dialog.append(top,body);document.body.append(dialog);
+body.append(reset,make('p','Menus: D-pad or left stick moves, ✕ selects, ○ goes back, L1 and R1 switch tabs, right stick moves the pointer, click it to press.'));dialog.append(top,body);document.body.append(dialog);
 const open=make('button','Controller');open.type='button';open.onclick=()=>{fill(loadMap());dialog.showModal()};document.querySelector('nav').append(open);
 
-// Menu navigation.
-const cursor=make('div');cursor.id='pad-cursor';cursor.hidden=true;let x=innerWidth/2,y=innerHeight/2,was=[],next=0;
+// Menu navigation. DualSense: 0 ✕, 1 ○, 2 □, 3 △, 4 L1, 5 R1, 6 L2, 7 R2, 8 Create, 9 Options, 11 R3.
+const cursor=make('div'),hint=make('div');cursor.id='pad-cursor';hint.id='pad-hint';cursor.hidden=hint.hidden=true;document.body.append(hint);
+let x=innerWidth/2,y=innerHeight/2,was=[],next=0,focus=null,zone=1,at=0;
 const root=()=>[...document.querySelectorAll('dialog[open]')].pop()||document.body;
-function items(){return [...root().querySelectorAll('button,a[href],input,select,summary,[tabindex="0"]')].filter(el=>!el.disabled&&el.getClientRects().length&&!el.closest('[hidden]'))}
-function adjust(el,d){if(el.tagName==='SELECT')el.selectedIndex=Math.max(0,Math.min(el.options.length-1,el.selectedIndex+d));else if(el.type==='range')d>0?el.stepUp(5):el.stepDown(5);else return false;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));return true}
-function move(dx,dy){const list=items(),from=document.activeElement;if(dx&&list.includes(from)&&adjust(from,dx))return;
- let best=list.includes(from)?null:list[0];
- if(!best){const a=from.getBoundingClientRect();let score=Infinity;for(const el of list){const b=el.getBoundingClientRect(),ox=b.x+b.width/2-a.x-a.width/2,oy=b.y+b.height/2-a.y-a.height/2,along=ox*dx+oy*dy,off=Math.abs(ox*dy)+Math.abs(oy*dx);if(el!==from&&along>2&&along+off*3<score){score=along+off*3;best=el}}}
- best?.focus();best?.scrollIntoView({block:'nearest'});if(!best&&dy)scrollBy(0,dy*200)}
+const shown=el=>el&&!el.disabled&&el.getClientRects().length&&!el.closest('[hidden]');
+const items=()=>[...root().querySelectorAll('button,a[href],input,select,summary,[tabindex="0"]')].filter(shown);
+const page=()=>root()!==document.body?'dialog':document.querySelector('.page:not([hidden])')?.id;
+function light(el,scroll=true){if(focus!==el){focus?.classList.remove('pad-focus');focus=el;el?.classList.add('pad-focus')}if(el&&scroll){el.focus({preventScroll:true});el.scrollIntoView({block:'nearest',behavior:'smooth'})}}
+const musicList=()=>[...document.querySelectorAll(zone?'.music-track-title':'.music-library-button,.music-album-button')].filter(shown);
+function adjust(el,d){if(el?.tagName==='SELECT')el.selectedIndex=Math.max(0,Math.min(el.options.length-1,el.selectedIndex+d));else if(el?.type==='range')d>0?el.stepUp(5):el.stepDown(5);else return false;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));return true}
+function move(dx,dy){const where=page();
+ if(where==='collection'){
+  if(dx){adjust($('platform-filter'),dx);dy=0}
+  const games=[...document.querySelectorAll('#game-menu .game')];if(!games.length)return;const i=games.findIndex(g=>g.getAttribute('aria-pressed')==='true'),game=games[dx?Math.max(0,i):(i+dy+games.length)%games.length];game.click();light(game)
+ }else if(where==='music'){
+  if(dx){zone=dx>0?1:0;at=0}
+  let list=musicList();if(zone&&at+dy>=list.length&&shown($('music-more'))){$('music-more').click();list=musicList()}
+  at=Math.max(0,Math.min(list.length-1,at+dy));light(list[at])
+ }else{const list=items();if(dx&&adjust(focus,dx))return;const i=list.indexOf(focus);light(list[i<0?0:Math.max(0,Math.min(list.length-1,i+(dy||dx)))])}}
 function press(el){if(!el)return;if(el.tagName==='SELECT'){el.selectedIndex=(el.selectedIndex+1)%el.options.length;el.dispatchEvent(new Event('change',{bubbles:true}))}else if(el.matches('input[type=text],input[type=search],input:not([type])'))el.focus();else el.click()}
+function play(){const start=$('start-game');if(!start.disabled&&start.textContent.startsWith('START'))start.click();else if(!$('import').disabled)$('import').click()}
+function switchTab(d){if(root()!==document.body)return;const tabs=[...document.querySelectorAll('nav button[data-page]')],i=tabs.findIndex(t=>t.hasAttribute('aria-current'));light(null);zone=1;at=0;tabs[(i+d+tabs.length)%tabs.length].click();scrollTo({top:0,behavior:'smooth'})}
+const navButton=text=>[...document.querySelectorAll('nav button')].find(b=>b.textContent===text);
+const HINTS={collection:'↕ Game   ↔ Platform   ✕ Play   □ Soundtrack   △ History',music:'↕ Browse   ↔ Lists   ✕ Select   □ Play/pause   △ Shuffle   L2/R2 Track',dialog:'↕ Move   ↔ Change   ✕ Select   ○ Close'};
+document.addEventListener('mousemove',()=>{light(null);hint.hidden=true});
 function frame(time){requestAnimationFrame(frame);const pad=[...navigator.getGamepads()].find(Boolean);
- if(!pad||running()||document.hidden){cursor.hidden=true;was=[];return}
- const down=pad.buttons.map(b=>b.pressed),hit=i=>down[i]&&!was[i],ax=i=>pad.axes[i]||0;
- const dx=down[14]||ax(0)<-.5?-1:down[15]||ax(0)>.5?1:0,dy=down[12]||ax(1)<-.5?-1:down[13]||ax(1)>.5?1:0;
- if(!dx&&!dy)next=0;else if(time>next){move(dx,dy&&!dx?dy:0);next=time+(next?130:350)}
+ if(!pad||running()||document.hidden){cursor.hidden=hint.hidden=true;light(null);was=pad?pad.buttons.map(b=>b.pressed):[];return}
+ const down=pad.buttons.map(b=>b.pressed),hit=i=>down[i]&&!was[i],ax=i=>pad.axes[i]||0,where=page();
+ const dx=down[14]||ax(0)<-.6?-1:down[15]||ax(0)>.6?1:0,dy=down[12]||ax(1)<-.6?-1:down[13]||ax(1)>.6?1:0;
+ if(!dx&&!dy)next=0;else if(time>next){move(dy?0:dx,dy);next=time+(next?110:320)}
+ if(down.some(Boolean)||dx||dy){hint.hidden=false;if(hint.parentElement!==root())root().append(hint);const text=(HINTS[page()]||'↕ Move   ✕ Select   ○ Back')+(root()===document.body?'   L1/R1 Tabs':'');if(hint.textContent!==text)hint.textContent=text}
  if(Math.hypot(ax(2),ax(3))>.2){x=Math.max(0,Math.min(innerWidth-2,x+ax(2)*12));y=Math.max(0,Math.min(innerHeight-2,y+ax(3)*12));if(cursor.parentElement!==root())root().append(cursor);cursor.hidden=false;cursor.style.left=x+'px';cursor.style.top=y+'px';
   if(y<30||y>innerHeight-30)(document.elementFromPoint(x,y<30?60:innerHeight-60)?.closest('#game-menu,.dialog-content')||window).scrollBy(0,y<30?-12:12)}
- if(hit(0))press(document.activeElement);
+ if(hit(0)){if(where==='collection')play();else press(focus||document.activeElement)}
+ if(hit(1)){const d=document.querySelector('dialog[open]');if(d)d.close();else if(pushed)history.back();light(null)}
+ if(hit(2)){if(where==='collection'&&shown($('game-ost')))$('game-ost').click();else if(where==='music')$('music-toggle').click()}
+ if(hit(3)){if(where==='collection'&&shown($('game-info')))$('game-info').click();else if(where==='music')$('music-shuffle-view').click()}
+ if(hit(4))switchTab(-1);if(hit(5))switchTab(1);
+ if(hit(6))$('music-previous')?.click();if(hit(7))$('music-next')?.click();
+ if(where!=='dialog'){if(hit(8))navButton('Saves')?.click();if(hit(9))navButton('Controller')?.click()}
  if(hit(11)&&!cursor.hidden){const el=document.elementFromPoint(x,y);press(el?.closest('button,a,input,select,summary,[role=button],label')||el)}
- if(hit(1)){const d=document.querySelector('dialog[open]');if(d)d.close();else if(pushed)history.back()}
  was=down}
 requestAnimationFrame(frame);
