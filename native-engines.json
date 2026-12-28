@@ -88,9 +88,9 @@
   "cd": {
     "kind": "native-v17",
     "script": "./vendor/native-v17/cd/engine.js",
-    "wasm": "./vendor/native-v17/cd/engine.wasm",
+    "wasm": "./vendor/native-v17/cd/engine-ss5.wasm",
     "experimental": true,
-    "wasmSha256": "fe49ed41f63440ec840516ef880518d17a7bbcd38f7ed477930a0ca61d7739ec",
+    "wasmSha256": "85272110646c547c24627e5e3889558e4b70fc5cf836f75d170df02986542e22",
     "sourceWasmSha256": "d1af78aa84d6675070c3404dc9fa7cbb1044b767d2c5d8a572cc27f8f5742982",
     "sourceZip": "Sonic-CD-WASM-main.zip",
     "debugSectionsRemoved": [
