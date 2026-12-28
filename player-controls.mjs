@@ -11,9 +11,11 @@ export function controlRows(game,bindings=defaultBindings(game)){
  if(game.id==='s4')return [['Move','Help & Options'],['Jump / homing','Help & Options'],['Menus','Mouse / game controls'],['Save','In game']];
  const map=Object.fromEntries(bindings.map(r=>[r.action,r.key]));
  const directions=['Up','Down','Left','Right'].filter(k=>map[k]).map(k=>map[k]).join(' / ');
- const buttonNames=game.system==='md'?[['A','Y'],['B','B'],['C','A']]:game.system==='gba'?[['A','A'],['B','B'],['L','L'],['R','R']]:[['1','B'],['2','A']];
+ const buttonNames=game.system==='md'?[['A','Y'],['B','B'],['C','A']]:game.system==='nds'?[['A','A'],['B','B'],['X','X'],['Y','Y'],['L','L'],['R','R']]:game.system==='gba'?[['A','A'],['B','B'],['L','L'],['R','R']]:[['1','B'],['2','A']];
  const buttons=buttonNames.filter(([,key])=>map[key]).map(([label,key])=>label+'='+map[key]).join(' · ');
- return [['Move',directions||'View controls'],['Actions',buttons||'View controls'],['Start / pause',map.Start||'View controls'],['Save','Saves / States menu']];
+ const rows=[['Move',directions||'View controls'],['Actions',buttons||'View controls'],['Start / pause',map.Start||'View controls']];
+ if(game.system==='nds')rows.push(['Touch screen','Click or tap the lower DS screen']);
+ return [...rows,['Save','Saves / States menu']];
 }
 export function controlsSummary(game){return controlRows(game).map(([label,key])=>label+': '+key).join(' · ')}
 export function parseBindingRows(rows){

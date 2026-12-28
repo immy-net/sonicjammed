@@ -1,4 +1,4 @@
-import {GAMES,SYSTEMS,GAME_BY_ID} from './collection.mjs';
+import {GAMES,SYSTEMS,GAME_BY_ID} from './collection.mjs?v=31';
 const BASE='https://cdn.jsdelivr.net/gh/libretro/libretro-database@master/metadat/no-intro/';
 export const normaliseTitle=value=>value.toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]/g,'');
 export function parseDat(text,system){
@@ -26,11 +26,14 @@ export async function fingerprint(data){return Array.from(new Uint8Array(await c
 export function matchRom(rows,sha1,size,expectedId){
  const matches=rows.filter(r=>r.sha1===sha1&&r.size===size),found=matches.find(r=>!expectedId||r.game===expectedId);if(found)return found;
  if(matches.length)throw Error(`That is ${matches[0].name}, not ${GAME_BY_ID[expectedId]?.name||'the selected game'}. Select its game slot and import it there.`);
- throw Error('This dump is not recognised for the selected game. All database regions and revisions are allowed; use a clean, uncompressed ROM. Patched, interleaved SMD and compilation ROMs are not currently catalogued.');
+ throw Error('This dump is not recognised for the selected game. All database regions and revisions are allowed; use a clean, uncompressed ROM. Patched ROMs and interleaved SMD files are outside the catalogue.');
 }
 export function normaliseRom(data,system){return ['gg','sms'].includes(system)&&data.length%16384===512?data.subarray(512):data}
 export async function identifyRom(file,game,options){
- if(game.kind!=='rom')throw Error('Not a ROM game.');if(!file.size||file.size>32*1024*1024)throw Error('Expected an uncompressed cartridge ROM up to 32 MB.');
+ if(game.kind!=='rom')throw Error('Not a ROM game.');
+ const maxBytes=SYSTEMS[game.system]?.maxRomBytes||32*1024*1024;
+ if(!file.size||file.size>maxBytes)throw Error(`Expected an uncompressed cartridge ROM up to ${maxBytes/(1024*1024)} MB.`);
+ if(game.system==='nds'&&!/\.nds$/i.test(file.name))throw Error('Choose an uncompressed Nintendo DS cartridge file ending in .nds.');
  const data=normaliseRom(new Uint8Array(await file.arrayBuffer()),game.system),sha1=await fingerprint(data),rows=await fetchDatabase(game.system,options),match=matchRom(rows,sha1,data.length,game.id);return {...match,data};
 }
 export function resetDatabaseCache(){pending.clear()}

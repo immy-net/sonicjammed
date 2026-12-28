@@ -53,3 +53,15 @@ body.music-docked #pad-hint{bottom:130px}
   font-size: 11px;
   font-weight: 700;
 }
+
+.music-title-line { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
+#music-favorite { min-width: 40px; min-height: 36px; padding: 4px 8px; font-size: 19px; line-height: 1; }
+#music-favorite[aria-pressed="true"] { color: #ffc2d3; background: #33213a; border-color: #9b6782; }
+#music-favorites { margin: 0 0 8px; border-bottom: 1px solid #30445e; }
+#music-favorites summary { cursor: pointer; }
+#music-favorites summary::after { content: '▸'; }
+#music-favorites[open] summary::after { content: '▾'; }
+#music-favorites:not([open]) #music-favorite-albums { display: none; }
+#music-favorite-count { margin-left: auto; color: #a7b8cf; }
+#music-favorite-albums { max-height: 125px; overflow-y: auto; overscroll-behavior-y: contain; scrollbar-width: thin; padding-bottom: 6px; }
+.music-favorites-empty { margin: 3px 10px 8px; font-size: 11px; color: #a7b8cf; }

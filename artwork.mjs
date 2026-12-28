@@ -1,4 +1,4 @@
-import {createArtworkRepository,decodeImage,validateArtwork,publishedArtwork} from './artwork-store.mjs';
+import {createArtworkRepository,decodeImage,validateArtwork,publishedArtwork} from './artwork-store.mjs?v=31';
 const COLOURS={'Ports':'#a7bce0','Mega Drive':'#7ab6d4','Master System':'#d7a499','Game Gear':'#c3a8df','Game Boy Advance':'#a6afe9','Neo Geo Pocket':'#a8cbb8'};
 export function createArtworkView({stage,motion,decode=decodeImage,makeURL=blob=>URL.createObjectURL(blob),revoke=url=>URL.revokeObjectURL(url),schedule=setTimeout,cancel=clearTimeout}={}){
  let generation=0,current=null;const layers=new Set();

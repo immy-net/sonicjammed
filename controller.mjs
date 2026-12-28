@@ -35,7 +35,7 @@ function light(el,scroll=true){
  if(focus!==el){focus?.classList.remove('pad-focus');focus=el;el?.classList.add('pad-focus')}
  if(!el||!scroll)return;
  el.focus({preventScroll:true});
- const pane=el.closest('#music-track-scroll,#music-albums');
+ const pane=el.closest('#music-track-scroll,#music-albums,#music-favorite-albums');
  if(!pane){el.scrollIntoView({block:'nearest',behavior:'smooth'});return}
  const bounds=pane.getBoundingClientRect(),row=el.getBoundingClientRect();
  if(row.top<bounds.top+6)pane.scrollTop+=row.top-bounds.top-6;
@@ -57,7 +57,7 @@ function moveMusic(dx,dy){
 }
 function move(dx,dy){const where=page();
  if(where==='collection'){
-  if(dx){adjust($('platform-filter'),dx);dy=0}
+  if(dx){if(!$('platform-filter').disabled)adjust($('platform-filter'),dx);dy=0}
   const games=[...document.querySelectorAll('#game-menu .game')];if(!games.length)return;const i=games.findIndex(g=>g.getAttribute('aria-pressed')==='true'),game=games[dx?Math.max(0,i):(i+dy+games.length)%games.length];game.click();light(game)
  }else if(where==='music'||browsingMusic()){
   moveMusic(dx,dy);
@@ -66,7 +66,7 @@ function press(el){if(!el)return;if(el.tagName==='SELECT'){el.selectedIndex=(el.
 function play(){const start=$('start-game');if(!start.disabled&&start.textContent.startsWith('START'))start.click();else if(!$('import').disabled)$('import').click()}
 function switchTab(d){if(root()!==document.body)return;const tabs=[...document.querySelectorAll('nav button')];let i=tabs.indexOf(focus);if(i<0)i=tabs.findIndex(t=>t.hasAttribute('aria-current'));const tab=tabs[(i+d+tabs.length)%tabs.length];zone=1;at=0;if(tab.dataset.page)tab.click();light(tab);scrollTo({top:0,behavior:'smooth'})}
 const navButton=text=>[...document.querySelectorAll('nav button')].find(b=>b.textContent===text);
-const HINTS={collection:'↕ Game   ↔ Platform   ✕ Play   □ Soundtrack   △ History',music:'↕ Browse   ↔ Lists   ✕ Select   □ Play/pause   △ Shuffle   L2/R2 Track',dialog:'↕ Move   ↔ Change   ✕ Select   ○ Close'};
+const HINTS={collection:'↕ Game   ↔ Platform   ✕ Play   □ Soundtrack   L3 Favorite',music:'↕ Browse   ↔ Lists   ✕ Select   □ Play/pause   L3 Favorite',dialog:'↕ Move   ↔ Change   ✕ Select   ○ Close'};
 document.addEventListener('mousemove',()=>{light(null);hint.hidden=true;pointerIdle.hide();cursor.hidden=true});
 // In-game quick menu: owned native/WebRetro frames receive neutral input while open.
 const quick=make('dialog'),qbody=make('div'),now=make('p');quick.id='pad-quick';qbody.className='dialog-content';
@@ -98,6 +98,19 @@ quick.addEventListener('close',()=>{
  closing=true;
  restoreMusicHome();
  light(null);
+});
+function isBackdrop(event){
+ if(event.target!==quick)return false;
+ const {left,right,top,bottom}=quick.getBoundingClientRect();
+ return event.clientX<left||event.clientX>=right||event.clientY<top||event.clientY>=bottom;
+}
+let backdropPress=false;
+quick.addEventListener('pointerdown',event=>{backdropPress=event.button===0&&isBackdrop(event)});
+quick.addEventListener('pointercancel',()=>{backdropPress=false});
+quick.addEventListener('click',event=>{
+ const dismiss=backdropPress&&isBackdrop(event);
+ backdropPress=false;
+ if(dismiss&&quick.open)resume();
 });
 const entry=(text,act,container=quickActions)=>{
  const button=make('button',text);
@@ -224,6 +237,8 @@ function frame(time){
  if(hit(3)){if(where==='collection'&&shown($('game-info')))$('game-info').click();else if(where==='music'||browsingMusic())$('music-shuffle-view').click()}
  if(hit(4))switchTab(-1);if(hit(5))switchTab(1);
  if(hit(6))$('music-previous')?.click();if(hit(7))$('music-next')?.click();
+ if(hit(10)&&(where==='music'||browsingMusic())&&shown($('music-favorite')))$('music-favorite').click();
+ if(hit(10)&&where==='collection'&&shown($('game-favorite')))$('game-favorite').click();
  if(where!=='dialog'&&!running()){if(hit(8))navButton('Saves')?.click();if(hit(9))navButton('Controller')?.click()}
  if(hit(11)&&!cursor.hidden){const el=document.elementFromPoint(x,y);press(el?.closest('button,a,input,select,summary,[role=button],label')||el)}
  was=down}

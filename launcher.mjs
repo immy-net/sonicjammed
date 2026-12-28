@@ -1,7 +1,7 @@
 import {readSetting,writeSetting} from './rom-store.mjs';
-import {HOSTED} from './collection.mjs?v=18';
-import {launchPlan} from './launch-plan.mjs?v=28';
-import {createControlBar,controlsSummary,parseBindingRows,controlRows} from './player-controls.mjs?v=18';
+import {HOSTED} from './collection.mjs?v=31';
+import {launchPlan} from './launch-plan.mjs?v=31';
+import {createControlBar,controlsSummary,parseBindingRows,controlRows} from './player-controls.mjs?v=31';
 import {createPlayerViewport} from './player-viewport.mjs?v=18';
 const $=s=>document.querySelector(s);
 const engines=await fetch('./native-engines.json?v=18',{cache:'no-store'}).then(r=>r.ok?r.json():{}).catch(()=>({}));

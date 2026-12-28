@@ -1,11 +1,11 @@
-# Artwork and presentation — Build 11, complete cover set
+# Artwork and presentation
 
-31 supplied covers are bundled and mapped to all 39 catalogue entries.
+40 supplied covers are bundled and mapped to all 48 catalogue entries.
 The menu is organised under Ports, Mega Drive, Master System, Game Gear,
-Game Boy Advance and Neo Geo Pocket headings, with counts for the current search.
+Game Boy Advance, Neo Geo Pocket and Nintendo DS headings, with counts for the current search.
 Platform filtering, keyboard selection and existing game IDs are preserved.
 
-The uploaded copies are 267×400 WebP files, approximately 2:3 portrait format.
+The uploaded copies are 267×400 or 284×400 WebP files in portrait format.
 They are copied byte-for-byte, without resizing or recompression. FIT is the
 published default so the full cover stays visible. If you send higher-resolution
 600×900 versions later, the files can be replaced without changing the mapping.
@@ -45,6 +45,15 @@ published default so the full cover stays visible. If you send higher-resolution
 | Sonic Pinball Party | Game Boy Advance Sonic Pinball Party |
 | Sonic the Hedgehog Genesis | Game Boy Advance Sonic the Hedgehog Genesis |
 | Sonic Pocket Adventure | Neo Geo Pocket Color Sonic Pocket Adventure |
+| Sonic Rush | Nintendo DS Sonic Rush |
+| Sonic Rush Adventure | Nintendo DS Sonic Rush Adventure |
+| Mario & Sonic at the Olympic Games | Nintendo DS Mario & Sonic at the Olympic Games |
+| SEGA Superstars Tennis | Nintendo DS SEGA Superstars Tennis |
+| Sonic Chronicles: The Dark Brotherhood | Nintendo DS Sonic Chronicles: The Dark Brotherhood |
+| Mario & Sonic at the Olympic Winter Games | Nintendo DS Mario & Sonic at the Olympic Winter Games |
+| Sonic & SEGA All-Stars Racing | Nintendo DS Sonic & SEGA All-Stars Racing |
+| Sonic Classic Collection | Nintendo DS Sonic Classic Collection |
+| Sonic Colors | Nintendo DS Sonic Colors |
 
 Shared art is intentional; each platform retains its own game, ROM and saves.
 Spinball and Mean Bean Machine currently share their supplied covers across all
@@ -53,7 +62,7 @@ records original upload filenames, image hashes, output filenames and game IDs.
 
 ## Coverage complete
 
-All 39 entries have supplied cover artwork. There are 31 unique images, with
+All 48 entries have supplied cover artwork. There are 40 unique images, with
 shared covers across console editions as listed above. Sonic Drift and Sonic
 Drift 2 each use their own cover. Mania now opens the supplied hosted browser port.
 

@@ -52,3 +52,18 @@ nav{gap:10px;flex-wrap:wrap}nav button{padding:8px 10px;border:1px solid transpa
   #pad-music-panel .music-browser { padding: 12px 8px; }
   #pad-music-dock .music-dock { grid-template-columns: minmax(0, 1fr); }
 }
+
+.game-title-line { display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 21px; }
+.feature-details .game-title-line h2 { margin: 0; }
+#game-favorite { flex: none; min-height: 36px; min-width: 40px; padding: 4px 8px; font-size: 19px; line-height: 1; }
+#game-favorites-filter { flex: none; padding: 8px 12px; white-space: nowrap; }
+#game-favorite[aria-pressed="true"], #game-favorites-filter[aria-pressed="true"] {
+  color: #ffc2d3;
+  background: #33213a;
+  border-color: #9b6782;
+}
+@media(max-width: 600px) {
+  .filters { flex-wrap: wrap; }
+  .filters label { flex: 1 1 130px; }
+  .filters input { flex: 1 1 115px; min-width: 0; margin-left: 0; }
+}

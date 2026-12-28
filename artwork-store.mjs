@@ -1,4 +1,4 @@
-import {GAME_BY_ID} from './collection.mjs';
+import {GAME_BY_ID} from './collection.mjs?v=31';
 import {readSetting,writeSetting} from './rom-store.mjs';
 export const ARTWORK_LIMIT=10*1024*1024;
 export const ARTWORK_KEY='artwork:v1:';

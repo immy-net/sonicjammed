@@ -154,5 +154,41 @@
   "gg-drift2": {
     "src": "./artwork/sonic-drift-2.webp",
     "fit": "contain"
+  },
+  "nds-rush": {
+    "src": "./artwork/nds-sonic-rush.webp",
+    "fit": "contain"
+  },
+  "nds-rush-adventure": {
+    "src": "./artwork/nds-sonic-rush-adventure.webp",
+    "fit": "contain"
+  },
+  "nds-mario-sonic": {
+    "src": "./artwork/nds-mario-sonic-olympic-games.webp",
+    "fit": "contain"
+  },
+  "nds-superstars-tennis": {
+    "src": "./artwork/nds-sega-superstars-tennis.webp",
+    "fit": "contain"
+  },
+  "nds-chronicles": {
+    "src": "./artwork/nds-sonic-chronicles.webp",
+    "fit": "contain"
+  },
+  "nds-mario-sonic-winter": {
+    "src": "./artwork/nds-mario-sonic-olympic-winter-games.webp",
+    "fit": "contain"
+  },
+  "nds-allstars-racing": {
+    "src": "./artwork/nds-sonic-sega-all-stars-racing.webp",
+    "fit": "contain"
+  },
+  "nds-classic-collection": {
+    "src": "./artwork/nds-sonic-classic-collection.webp",
+    "fit": "contain"
+  },
+  "nds-colors": {
+    "src": "./artwork/nds-sonic-colors.webp",
+    "fit": "contain"
   }
 }

@@ -1,41 +1,83 @@
 import {createMotion} from './motion.mjs';
-import {createArtworkUI} from './artwork.mjs';
-import {GAMES,GAME_BY_ID,GROUPS,SYSTEMS} from './collection.mjs?v=18';
-import {identifyRom,resetDatabaseCache} from './rom-identify.mjs';
+import {createArtworkUI} from './artwork.mjs?v=31';
+import {GAMES,GAME_BY_ID,GROUPS,SYSTEMS} from './collection.mjs?v=31';
+import {identifyRom,resetDatabaseCache} from './rom-identify.mjs?v=31';
 import {openDB,transact} from './rom-store.mjs';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 let selected=GAMES[0].id,group='All games',search='',records=[],db=null,busy=false,timer,menuKey=null,lastFeature=null;
 let menuButtons=new Map();
+const favoriteKey='sonic-jammed:game-favorites:'+new URL('./',location.href).pathname;
+let favoritesOnly=false;
+let favoriteGames=readGameFavorites();
+function readGameFavorites(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(favoriteKey));
+  if(Array.isArray(saved))return new Set(saved.filter(id=>typeof id==='string'&&Object.hasOwn(GAME_BY_ID,id)));
+ }catch{}
+ return new Set();
+}
 const motion=createMotion({body:document.body});
 const artwork=createArtworkUI({elements:{stage:$('#art-stage'),input:$('#art-input'),upload:$('#art-upload'),remove:$('#art-remove'),fit:$('#art-fit'),status:$('#art-status')},motion,notify:text=>toast(text)});
 const game=()=>GAME_BY_ID[selected],filesFor=id=>records.filter(r=>r.game===id),size=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':(n/1024).toFixed(1)+' KB';
 function toast(text){$('#toast').textContent=text;clearTimeout(timer);timer=setTimeout(()=>$('#toast').textContent='',7000)}
 const tx=(store,mode,operation)=>db?transact(db,store,mode,operation):Promise.reject(Error('Local browser storage is unavailable.'));
 export function filterGames(games,group,search){return games.filter(g=>(group==='All games'||g.group===group)&&(!search||(g.name+' '+g.edition+' '+g.group).toLowerCase().includes(search)))}
-const visible=()=>filterGames(GAMES,group,search);
+const visible=()=>filterGames(GAMES,favoritesOnly?'All games':group,search)
+ .filter(game=>!favoritesOnly||favoriteGames.has(game.id));
 function navigate(id){$$('.page').forEach(p=>p.hidden=p.id!==id);$$('nav button').forEach(b=>b.dataset.page===id?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));if(id==='files')renderFiles();motion.enter($('#'+id))}
 function renderMenu(){
- const menu=$('#game-menu'),list=visible(),key=list.map(g=>g.id).join('|');$('#collection-count').textContent=list.length+' / '+GAMES.length+' GAMES';
+ const menu=$('#game-menu'),list=visible(),key=list.length?list.map(g=>g.id).join('|'):favoritesOnly&&!favoriteGames.size?'empty-favorites':'empty';$('#collection-count').textContent=list.length+' / '+GAMES.length+' GAMES';
  if(menuKey===key){for(const [id,button] of menuButtons)button.setAttribute('aria-pressed',String(id===selected));return}
  const scroll=menu.scrollTop;menuKey=key;menuButtons=new Map();menu.replaceChildren();
- if(!list.length){const empty=document.createElement('p');empty.className='empty';empty.textContent='NO MATCHING GAMES';menu.append(empty)}
+ if(!list.length){const empty=document.createElement('p');empty.className='empty';empty.textContent=favoritesOnly&&!favoriteGames.size?'Heart a game to add it to Favorites.':'NO MATCHING GAMES';menu.append(empty)}
  let previousGroup=null,headingId='';
  list.forEach((g,order)=>{if(g.group!==previousGroup){previousGroup=g.group;const heading=document.createElement('h2');heading.className='menu-group';headingId='menu-platform-'+GROUPS.indexOf(g.group);heading.id=headingId;heading.textContent=g.group+' · '+list.filter(item=>item.group===g.group).length;menu.append(heading)}const b=document.createElement('button');b.className='game';b.dataset.game=g.id;b.style.setProperty('--order',Math.min(order,8));b.setAttribute('aria-pressed',String(g.id===selected));b.setAttribute('aria-label',g.name+' / '+g.edition);b.setAttribute('aria-describedby',headingId);b.innerHTML='<span class="index"></span><span class="label"><strong></strong><small></small></span><span class="indicator" aria-hidden="true">›</span>';b.querySelector('.index').textContent=String(GAMES.indexOf(g)+1).padStart(2,'0');b.querySelector('strong').textContent=g.name;b.querySelector('small').textContent=g.edition;b.onclick=()=>choose(g.id);menuButtons.set(g.id,b);menu.append(b)});
  menu.scrollTop=scroll;
 }
 function choose(id){
- if(!GAME_BY_ID[id])return;selected=id;const g=game(),n=filesFor(id).length;
- $('#disc-edition').textContent=g.edition;$('#catalogue').textContent='SJ–'+String(GAMES.indexOf(g)+1).padStart(2,'0')+' / '+g.group.toUpperCase();$('#game-title').textContent=visible().length?g.name:'NO MATCHING GAMES';$('#game-subtitle').textContent=g.sub;
- const feature=visible().length?g.id:null;if(feature!==lastFeature){lastFeature=feature;void artwork.show(feature?g:null);motion.details($('#feature-details'))}
+ if(!GAME_BY_ID[id])return;selected=id;const g=game(),n=filesFor(id).length,hasSelection=visible().length>0;
+ $('#disc-edition').textContent=g.edition;$('#catalogue').textContent='SJ–'+String(GAMES.indexOf(g)+1).padStart(2,'0')+' / '+g.group.toUpperCase();$('#game-title').textContent=hasSelection?g.name:'NO MATCHING GAMES';$('#game-subtitle').textContent=g.sub;
+ const feature=hasSelection?g.id:null;if(feature!==lastFeature){lastFeature=feature;void artwork.show(feature?g:null);motion.details($('#feature-details'))}
+ const favorite=$('#game-favorite'),saved=favoriteGames.has(id);
+ favorite.hidden=!hasSelection;
+ favorite.textContent=saved?'♥':'♡';
+ favorite.setAttribute('aria-pressed',String(saved));
+ favorite.setAttribute('aria-label',(saved?'Remove from favorites: ':'Add to favorites: ')+g.name);
+ favorite.title=saved?'Remove from favorites':'Add to favorites';
+ $('#game-favorites-filter').setAttribute('aria-pressed',String(favoritesOnly));
+ $('#platform-filter').disabled=favoritesOnly;
  $('#data-status').textContent=g.kind==='hosted'?'SELECT FILES INSIDE THE GAME':g.kind==='pending'?'BROWSER ENGINE NEEDED':n?n+' LOCAL FILE'+(n===1?'':'S')+' / STORED IN THIS BROWSER':g.kind==='rom'?'IMPORT YOUR ROM · ALL REGIONS':'IMPORT YOUR GAME DATA ONCE';
- $('#import').disabled=['hosted','pending'].includes(g.kind);$('#files-import').disabled=$('#import').disabled;$('#import').textContent=g.kind==='hosted'?'FILES IN GAME':g.kind==='rom'?'IMPORT ROM ↗':'IMPORT FILES ↗';$('#files-game').value=id;renderMenu();if(!$('#files').hidden)renderFiles();window.dispatchEvent(new Event('jam-selection'));
+ $('#import').disabled=!hasSelection||['hosted','pending'].includes(g.kind);$('#files-import').disabled=['hosted','pending'].includes(g.kind);$('#import').textContent=g.kind==='hosted'?'FILES IN GAME':g.kind==='rom'?'IMPORT ROM ↗':'IMPORT FILES ↗';$('#files-game').value=id;renderMenu();if(!$('#files').hidden)renderFiles();window.dispatchEvent(new Event('jam-selection'));
 }
 function moveSelection(direction){const list=visible();if(!list.length)return;const at=list.findIndex(g=>g.id===selected);choose(list[(at+direction+list.length)%list.length].id);$('#game-menu [aria-pressed=true]')?.scrollIntoView({block:'nearest'})}
 for(const name of GROUPS){const option=document.createElement('option');option.value=name;option.textContent=name;$('#platform-filter').append(option)}
 for(const g of GAMES){const option=document.createElement('option');option.value=g.id;option.textContent=g.group+' / '+g.name;$('#files-game').append(option)}
-function applyFilter(){group=$('#platform-filter').value;search=$('#game-search').value.trim().toLowerCase();$('#game-menu').scrollTop=0;const list=visible();if(list.length&&!list.some(g=>g.id===selected))selected=list[0].id;choose(selected)}
+function updateSelection(){
+ const list=visible();
+ if(list.length&&!list.some(g=>g.id===selected))selected=list[0].id;
+ choose(selected);
+}
+function applyFilter(){group=$('#platform-filter').value;search=$('#game-search').value.trim().toLowerCase();$('#game-menu').scrollTop=0;updateSelection()}
 $('#platform-filter').onchange=applyFilter;$('#game-search').oninput=applyFilter;
-$('#files-game').onchange=()=>{group='All games';search='';$('#platform-filter').value=group;$('#game-search').value='';choose($('#files-game').value)};
+$('#game-favorites-filter').onclick=()=>{
+ favoritesOnly=!favoritesOnly;
+ $('#game-menu').scrollTop=0;
+ updateSelection();
+};
+$('#game-favorite').onclick=()=>{
+ if(!visible().some(item=>item.id===selected))return;
+ if(favoriteGames.has(selected))favoriteGames.delete(selected);
+ else favoriteGames.add(selected);
+ try{localStorage.setItem(favoriteKey,JSON.stringify([...favoriteGames]))}
+ catch{toast('Favorites are available for this session.')}
+ updateSelection();
+};
+window.addEventListener('storage',event=>{
+ if(event.key!==favoriteKey)return;
+ favoriteGames=readGameFavorites();
+ updateSelection();
+});
+$('#files-game').onchange=()=>{group='All games';search='';favoritesOnly=false;$('#platform-filter').value=group;$('#game-search').value='';choose($('#files-game').value)};
 function openImport(){const g=game();if(['hosted','pending'].includes(g.kind)){toast(g.need);return}$('#import-title').textContent=g.name.toUpperCase();$('#requirements').textContent=g.need;$('#file-input').accept=g.ext.map(x=>'.'+x).join(',');$('#file-input').value='';$('#import-result').textContent='';$('#import-result').className='';$('#import-dialog').showModal()}
 async function refresh(){records=await tx('files','readonly',s=>s.getAll());$('#storage-total').textContent=records.length+' FILES / '+size(records.reduce((n,r)=>n+r.size,0));choose(selected)}
 function renderFiles(){
@@ -81,4 +123,4 @@ $('#refresh-databases').onclick=async()=>{try{for(const system of Object.keys(SY
 document.addEventListener('keydown',e=>{if($('dialog[open]')||$('#collection').hidden||!$('#player').hidden||e.altKey||e.ctrlKey||e.metaKey||e.target.matches('input,textarea,select'))return;const focused=e.target.closest('.game');if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){if(e.target.closest('button,a')&&!focused)return;e.preventDefault();moveSelection(['ArrowDown','ArrowRight'].includes(e.key)?1:-1);if(focused)$('#game-menu [aria-pressed=true]')?.focus()}if(e.key==='Enter'&&(focused||e.target===document.body)){e.preventDefault();window.jamPlay?.()}});
 window.jam={selectedGame:()=>visible().length?game():null,filesFor,openImport};choose(selected);
 openDB().then(async value=>{db=value;db.onversionchange=()=>{db.close();db=null;toast('Storage changed in another tab. Reload this page.')};$('#storage-state').textContent='LOCAL STORAGE / BEST EFFORT';try{const calm=await tx('settings','readonly',s=>s.get('reduceMotion'));$('#motion').checked=!!calm;motion.setPreference(!!calm);await refresh()}catch(e){toast(e.message)}}).catch(()=>{$('#storage-message').textContent='Browser storage is unavailable. Allow site storage to import games. Hosted ports can still be opened.';$('#storage-state').textContent='LOCAL STORAGE / UNAVAILABLE'});
-await import('./launcher.mjs?v=28');
+await import('./launcher.mjs?v=31');

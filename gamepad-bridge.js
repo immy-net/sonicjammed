@@ -2,6 +2,7 @@
 (()=>{'use strict';
  if(window.JamGamepads)return;
  const webretro=!!window.jamWebretroData;
+ const ds=window.jamWebretroData?.system==='nds';
  const reconnectGraceMs=1000;
  const nativeRead=typeof navigator.getGamepads==='function'?navigator.getGamepads.bind(navigator):()=>[];
  const add=window.addEventListener.bind(window),remove=window.removeEventListener.bind(window),synthetic=new WeakSet(),listeners=new Map();
@@ -112,15 +113,61 @@
   }return result;
  }
  const isConfig=path=>typeof path==='string'&&/(?:^|\/)retroarch\.cfg$/.test(path);
+ function configureDSTouch(fs,path,data){
+  if(!ds||typeof fs.readFile!=='function'||typeof fs.writeFile!=='function')return;
+  try{
+   const config=typeof data==='string'?data:new TextDecoder().decode(data);
+   const parent=path.includes('/')?path.slice(0,path.lastIndexOf('/')+1):'';
+   const configuredPath=config.match(/^\s*core_options_path\s*=\s*"([^"]+)"/m)?.[1];
+   const optionsFile=configuredPath?.startsWith('/')?configuredPath:parent+(configuredPath||'retroarch-core-options.cfg');
+   if(isConfig(optionsFile))return;
+   let options='';
+   try{options=fs.readFile(optionsFile,{encoding:'utf8'})}catch{}
+   if(!/^\s*melonds_touch_mode\s*=/m.test(options)){
+    fs.writeFile(optionsFile,options.replace(/\n?$/,'\n')+'melonds_touch_mode = "Touch"\n');
+   }
+  }catch{
+   // The emulator's Core Options remain available if its config is read-only.
+  }
+ }
  function hookFS(fs){
   if(!fs)return;
   if(!configuredFS.has(fs)){
    configuredFS.add(fs);
-   if(typeof fs.writeFile==='function'){const write=fs.writeFile;fs.writeFile=function(path,data,...args){if(isConfig(path)){configPaths.add(path);data=forceConfig(data);configWrites++}return write.call(this,path,data,...args)}}
-   if(typeof fs.createDataFile==='function'){const create=fs.createDataFile;fs.createDataFile=function(parent,name,data,...args){if(name==='retroarch.cfg'){if(typeof parent==='string')configPaths.add(parent.replace(/\/$/,'')+'/'+name);data=forceConfig(data);configWrites++}return create.call(this,parent,name,data,...args)}}
+   if(typeof fs.writeFile==='function'){
+    const write=fs.writeFile;
+    fs.writeFile=function(path,data,...args){
+     if(!isConfig(path))return write.call(this,path,data,...args);
+     configPaths.add(path);
+     const config=forceConfig(data);
+     const result=write.call(this,path,config,...args);
+     configureDSTouch(this,path,config);
+     configWrites++;
+     return result;
+    };
+   }
+   if(typeof fs.createDataFile==='function'){
+    const create=fs.createDataFile;
+    fs.createDataFile=function(parent,name,data,...args){
+     if(name!=='retroarch.cfg')return create.call(this,parent,name,data,...args);
+     const config=forceConfig(data);
+     const result=create.call(this,parent,name,config,...args);
+     if(typeof parent==='string'){
+      const path=parent.replace(/\/$/,'')+'/'+name;
+      configPaths.add(path);
+      configureDSTouch(this,path,config);
+     }
+     configWrites++;
+     return result;
+    };
+   }
   }
   if(!fs.readFile||!fs.writeFile)return;
-  for(const path of configPaths)try{const text=fs.readFile(path,{encoding:'utf8'}),next=forceConfig(text);if(next!==text)fs.writeFile(path,next)}catch{}
+  for(const path of configPaths)try{
+   const text=fs.readFile(path,{encoding:'utf8'}),next=forceConfig(text);
+   if(next!==text)fs.writeFile(path,next);
+   else configureDSTouch(fs,path,next);
+  }catch{}
  }
  function configureModule(module){
   if(!module||configuredModules.has(module))return module;configuredModules.add(module);moduleConfigured=true;

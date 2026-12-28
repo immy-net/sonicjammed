@@ -1,5 +1,5 @@
 {
-  "batch": 3,
+  "batch": 4,
   "images": [
     {
       "upload": "image(20261226-125401).webp",
@@ -349,8 +349,107 @@
       "height": 400,
       "sha256": "2ba0c94a3bc94bc5c90908e3dfb343cd18b99757d8f28b9a37e839c90c791ab8",
       "batch": 3
+    },
+    {
+      "upload": "image(20261228-153341).webp",
+      "asset": "artwork/nds-sonic-rush.webp",
+      "games": [
+        "nds-rush"
+      ],
+      "width": 284,
+      "height": 400,
+      "sha256": "aa000343730f0b7a445d20c03e1681a0a5b2f34d01ba4328a2c04cf217becc5a",
+      "batch": 4
+    },
+    {
+      "upload": "image(20261228-153406).webp",
+      "asset": "artwork/nds-sonic-rush-adventure.webp",
+      "games": [
+        "nds-rush-adventure"
+      ],
+      "width": 267,
+      "height": 400,
+      "sha256": "ef2e6a9686aea9ae1764200c69b8272d99b037588d64b6e545dc22ed434b3c07",
+      "batch": 4
+    },
+    {
+      "upload": "image(20261228-153426).webp",
+      "asset": "artwork/nds-mario-sonic-olympic-games.webp",
+      "games": [
+        "nds-mario-sonic"
+      ],
+      "width": 267,
+      "height": 400,
+      "sha256": "34720b48a459eac54f24fcb4ebc57c90dec7ac8263229f7c28e8033f1f2a42db",
+      "batch": 4
+    },
+    {
+      "upload": "image(20261228-153443).webp",
+      "asset": "artwork/nds-sega-superstars-tennis.webp",
+      "games": [
+        "nds-superstars-tennis"
+      ],
+      "width": 267,
+      "height": 400,
+      "sha256": "3214217a9176cc8198df90b78ce6bb974ecbb6ed01b68c4163d9520b8d06a3ac",
+      "batch": 4
+    },
+    {
+      "upload": "image(20261228-153521).webp",
+      "asset": "artwork/nds-sonic-chronicles.webp",
+      "games": [
+        "nds-chronicles"
+      ],
+      "width": 267,
+      "height": 400,
+      "sha256": "2e9f71a264931e06ab5e7e51e489ac0e00fcc3d152e25fd12c4be0adef82ef3a",
+      "batch": 4
+    },
+    {
+      "upload": "image(20261228-153545).webp",
+      "asset": "artwork/nds-mario-sonic-olympic-winter-games.webp",
+      "games": [
+        "nds-mario-sonic-winter"
+      ],
+      "width": 267,
+      "height": 400,
+      "sha256": "0909b698def064cf97d038fe80f4c8f05c434eb1efd4bfc0c88f670bd2ab1d25",
+      "batch": 4
+    },
+    {
+      "upload": "image(20261228-153614).webp",
+      "asset": "artwork/nds-sonic-sega-all-stars-racing.webp",
+      "games": [
+        "nds-allstars-racing"
+      ],
+      "width": 267,
+      "height": 400,
+      "sha256": "40c49b561ca785783d592a233c59b6eba8926165d505c58ea05b95fa21182437",
+      "batch": 4
+    },
+    {
+      "upload": "image(20261228-153636).webp",
+      "asset": "artwork/nds-sonic-classic-collection.webp",
+      "games": [
+        "nds-classic-collection"
+      ],
+      "width": 267,
+      "height": 400,
+      "sha256": "1d50b888b95128d5bd25eb826ee1607407ccb8e985ad2801cc30a4261a4abb54",
+      "batch": 4
+    },
+    {
+      "upload": "image(20261228-153709).webp",
+      "asset": "artwork/nds-sonic-colors.webp",
+      "games": [
+        "nds-colors"
+      ],
+      "width": 267,
+      "height": 400,
+      "sha256": "306ab9445d653b39b907010519338ab2f8c78a09d33bd306975eceaeffdf6ad1",
+      "batch": 4
     }
   ],
-  "mapped_entries": 39,
+  "mapped_entries": 48,
   "remaining_game_ids": []
 }
