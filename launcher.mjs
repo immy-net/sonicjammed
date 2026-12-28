@@ -1,6 +1,6 @@
 import {readSetting,writeSetting} from './rom-store.mjs';
 import {HOSTED} from './collection.mjs?v=31';
-import {launchPlan} from './launch-plan.mjs?v=32';
+import {launchPlan} from './launch-plan.mjs?v=33';
 import {createControlBar,controlsSummary,parseBindingRows,controlRows} from './player-controls.mjs?v=31';
 import {createPlayerViewport} from './player-viewport.mjs?v=18';
 const $=s=>document.querySelector(s);

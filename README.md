@@ -99,6 +99,20 @@ Sonic 3 A.I.R., Sonic 4 and Sonic Mania manage saves on their own sites. For
 WebRetro, save in the game or through **Saves / States** before returning to the
 collection.
 
+## Drop Dash in the native ports
+
+Enable **Drop Dash** on the startup screen for Sonic 1 (2013), Sonic 2 (2013)
+or Sonic CD (2011). Each game remembers the switch in the current browser.
+As Sonic in a regular stage, jump, release jump, then press and hold it
+again for 20 game frames and keep holding through landing. Sonic goes
+straight into the remaster's roll. A short hold or a release before
+landing cancels the move.
+
+The boost adds a fraction of the momentum at touchdown, with Mania's
+different reversal behavior on flat ground and slopes. This build uses
+the regular Sonic charge and speed profile. It uses each remaster's own
+spin frames, camera delay and roll physics with the matching engine build.
+
 ## Sonic CD Special Stage 5
 
 If you see corrupted graphics or a freeze, try **Renderer → Hardware 3D** on
