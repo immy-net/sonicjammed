@@ -48,8 +48,9 @@ function cdEngineFailure(error){
  try{engine.pauseMainLoop()}catch{}
  void audio?.suspend().catch(()=>{});
  const message=error.message||String(error);
- log.push('CD '+cdRenderer+' renderer: '+message);
- failure(Error(message+' Your last local save is available after restarting. '+(cdRenderer==='software'?'Try Hardware 3D before restarting.':'Try Software before restarting.')));
+ const trace=String(error.stack||'').split('\n').filter(line=>/wasm/i.test(line)).slice(0,6).map(line=>line.trim().replace(/(https?|blob):[^\s)]*\//g,''));
+ log.push('CD '+cdRenderer+' renderer: '+message,...trace);
+ failure(Error(message+' Your last local save is available after restarting. '+(cdRenderer==='software'?'Try Hardware 3D before restarting.':'Try Software before restarting.')+(trace.length?'\n\nCrash location:\n'+trace.join('\n'):'')));
 }
 function monitorCDLoop(){
  if(game!=='cd')return;
