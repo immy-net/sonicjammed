@@ -5,7 +5,7 @@ const V4 = Object.freeze({
  stageMode: 5989232, stageList: 5989348, act: 5989352, clock: 5989332,
  cameraTarget: 153200,
  x: 0, y: 4, vx: 8, vy: 12, speed: 16, angle: 216, cameraLag: 64,
- gravity: 267, control: 261, tileCollisions: 265, press: 272, hold: 273,
+ gravity: 267, control: 261, tileCollisions: 265, left: 268, right: 269, press: 272, hold: 273,
  type: 250, state: 212, direction: 254, animation: 256, previousAnimation: 257,
  animationFrame: 258, animationTimer: 232, animationSpeed: 236,
  ground: 10, rollPose: 10, rollSink: 5, sfx: 432784, sfxCount: 431604,
@@ -18,7 +18,7 @@ const PROFILES = Object.freeze({
   stageMode: 8375616, stageList: 8375740, act: 8375744, clock: 8375724,
   cameraTarget: 297136, gameMode: 8177360,
   x: 4, y: 8, vx: 12, vy: 16, speed: 20, angle: 32, cameraLag: 44,
-  gravity: 135, control: 80, tileCollisions: 125, press: 131, hold: 132,
+  gravity: 135, control: 80, tileCollisions: 125, left: 127, right: 128, press: 131, hold: 132,
   boundEntity: 144, type: 56, state: 58, direction: 61, animation: 64, previousAnimation: 65,
   animationFrame: 66, animationTimer: 48, animationSpeed: 52,
   ground: 12, jump: 13, roll: 14, rollPose: 10, rollSink: 5,
@@ -74,8 +74,8 @@ export function createDropDashCharge(){
     if(jumping){
      if(!next.held){released=true;frames=0;}
      else if(frames>0||(released&&next.pressed)){
-      if(frames<CHARGE_FRAMES)frames++;
-      if(frames===CHARGE_FRAMES)action='charged';
+      if(frames===CHARGE_FRAMES)action='holding';
+      else if(++frames===CHARGE_FRAMES)action='charged';
      }
     }
    }else{
@@ -105,20 +105,20 @@ export function createNativeDropDash(game,engine){
  const byte=address=>engine.HEAPU8[address];
  const putWord=(address,value)=>{engine.HEAP32[address>>2]=value;};
  const putByte=(address,value)=>{engine.HEAPU8[address]=value;};
- let launches=0,soundSlot=-1,sfxCount=0;
- function playLaunchSound(){
+ let launches=0,sfxCount=-1,chargeSlot=-1,releaseSlot=-1;
+ function playDashSound(cue){
   const count=Math.min(word(p.sfxCount),256);
   if(count!==sfxCount){
    sfxCount=count;
-   soundSlot=-1;
+   chargeSlot=-1;releaseSlot=-1;
    for(let i=0;i<count;i++){
     const name=labelAt(engine,p.sfx+i*76,64).toLowerCase().replace(/[^a-z]/g,'');
-    if(/^(global)?(?:release|spindashrelease|spindashlaunch)(?:wav|ogg)?$/.test(name)){
-     soundSlot=i;break;
-    }
+    if(chargeSlot<0&&/^(?:global)?(?:charge|spindashcharge)(?:wav|ogg)?$/.test(name))chargeSlot=i;
+    if(releaseSlot<0&&/^(?:global)?(?:release|spindashrelease|spindashlaunch)(?:wav|ogg)?$/.test(name))releaseSlot=i;
    }
   }
-  if(soundSlot>=0)engine.asm.jamPlaySfx?.(soundSlot,0);
+  const slot=cue==='charge'?chargeSlot:releaseSlot;
+  if(slot>=0)engine.asm.jamPlaySfx?.(slot,0);
  }
  function sample(){
   if(word(p.stageMode)!==1||word(p.stageList)!==1||
@@ -131,19 +131,23 @@ export function createNativeDropDash(game,engine){
   if(byte(p.player+p.control)!==0||byte(p.player+p.tileCollisions)!==1)return null;
   const state=cd?byte(p.entity+p.state):word(p.entity+p.state);
   const gravity=byte(p.player+p.gravity), ball=byte(p.entity+p.animation)===p.rollPose;
-  const jumping=state===p.jump||state===p.rollJump;
+  const rollJump=p.rollJump===state;
+  const jumping=state===p.jump||rollJump;
   const air=gravity===1&&jumping&&ball;
   // A landing can clear gravity a frame before the script leaves its jump
   // state. Some stages already switch to the grounded animation on that tick.
   const ground=gravity===0&&(state===p.ground||state===p.roll||jumping);
   if(!air&&!ground)return null;
+  const left=byte(p.player+p.left)===1, right=byte(p.player+p.right)===1;
+  const facing=(byte(p.entity+p.direction)&1)?-1:1;
   return {
    act:word(p.act),clock:word(p.clock),air,ground,rolling:state===p.roll||ball,
+   rollJump,
    x:word(p.player+p.x),y:word(p.player+p.y),
    pressed:byte(p.player+p.press)===1,held:byte(p.player+p.hold)===1,
    vx:word(p.player+p.vx),vy:word(p.player+p.vy),
    speed:word(p.player+p.speed),angle:word(p.player+p.angle)&255,
-   facing:(byte(p.entity+p.direction)&1)?-1:1,
+   facing:left===right?facing:left?-1:1,
   };
  }
  return {
@@ -151,9 +155,15 @@ export function createNativeDropDash(game,engine){
   inspect:()=>({enabled:true,launches}),
   step(){
    const next=sample(), action=charge.update(next);
-   if(action==='charged'){
+   if(next?.air&&next.rollJump){
+    // The takeoff already ran with the smaller ball hitbox. Use the normal
+    // airborne update for the remaining flight so Left/Right can steer.
+    putWord(p.entity+p.state,p.jump);
+   }
+   if(action==='charged'||action==='holding'){
     // Use the remaster's own spin frames to signal readiness.
     putWord(p.entity+p.animationSpeed,240);
+    if(action==='charged')playDashSound('charge');
    }
    if(action!=='launch')return;
    const speed=dropDashSpeed(next), angle=next.angle*Math.PI/128;
@@ -165,6 +175,7 @@ export function createNativeDropDash(game,engine){
    }
    if(cd)putByte(p.entity+p.state,p.roll);
    else putWord(p.entity+p.state,p.roll);
+   putByte(p.entity+p.direction,(byte(p.entity+p.direction)&~1)|Number(next.facing<0));
    putByte(p.entity+p.animation,p.rollPose);
    putByte(p.entity+p.previousAnimation,p.rollPose);
    putByte(p.entity+p.animationFrame,0);
@@ -174,7 +185,7 @@ export function createNativeDropDash(game,engine){
    putWord(p.player+p.vx,Math.trunc(speed*cosine));
    putWord(p.player+p.vy,Math.trunc(speed*sine));
    launches++;
-   playLaunchSound();
+   playDashSound('release');
   },
  };
 }

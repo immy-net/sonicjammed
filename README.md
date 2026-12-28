@@ -110,8 +110,11 @@ landing cancels the move.
 
 The boost adds a fraction of the momentum at touchdown, with Mania's
 different reversal behavior on flat ground and slopes. This build uses
-the regular Sonic charge and speed profile. It uses each remaster's own
-spin frames, camera delay and roll physics with the matching engine build.
+the regular Sonic charge and speed profile. The remaster's spin dash
+charge sound plays when the airborne charge is ready. With Drop Dash on,
+Sonic 1 and Sonic 2 let you steer after jumping out of a roll. Hold Left
+or Right at landing to aim the dash. Ground rolls use the remaster's
+usual braking, friction and slope physics.
 
 ## Sonic CD Special Stage 5
 
