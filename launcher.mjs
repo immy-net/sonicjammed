@@ -1,6 +1,6 @@
 import {readSetting,writeSetting} from './rom-store.mjs';
 import {HOSTED} from './collection.mjs?v=31';
-import {launchPlan} from './launch-plan.mjs?v=31';
+import {launchPlan} from './launch-plan.mjs?v=32';
 import {createControlBar,controlsSummary,parseBindingRows,controlRows} from './player-controls.mjs?v=31';
 import {createPlayerViewport} from './player-viewport.mjs?v=18';
 const $=s=>document.querySelector(s);
@@ -61,9 +61,9 @@ start.onclick=()=>{
  if(plan.kind==='webretro'){const launched=frame;readSetting('control-bindings-v14:'+g.system).then(rows=>{if(frame===launched&&Array.isArray(rows))bar?.setBindings(rows)}).catch(()=>{})}
  document.body.classList.add('game-is-running');window.dispatchEvent?.(new Event('jam-player-state'));$('#player-frame').append(frame);$('#player').hidden=false;viewport=createPlayerViewport($('#player-frame'),frame);$('#return-menu').focus();update();
 };
-function removeFrame(){viewport?.dispose();viewport=null;document.body.classList.remove('game-is-running');window.dispatchEvent?.(new Event('jam-player-state'));clearTimeout(closeTimer);frame?.remove();const lease=window.jamAudioLease;window.jamAudioLease=null;if(lease?.context?.state!=='closed')void lease?.context?.close?.().catch(()=>{});frame=null;active=null;activeGame=null;bar=null;closing=false;$('#player').hidden=true;$('#player-help').close();$('#player-controls').replaceChildren();$('#return-menu').disabled=false;$('#force-exit').hidden=true;$('#return-menu').textContent='RETURN TO MENU';update();document.querySelector('nav button[data-page="collection"]')?.click?.();start.focus()}
+function removeFrame(saved=false){viewport?.dispose();viewport=null;document.body.classList.remove('game-is-running');window.dispatchEvent?.(new Event('jam-player-state'));clearTimeout(closeTimer);frame?.remove();const lease=window.jamAudioLease;window.jamAudioLease=null;if(lease?.context?.state!=='closed')void lease?.context?.close?.().catch(()=>{});frame=null;active=null;activeGame=null;bar=null;closing=false;$('#player').hidden=true;$('#player-help').close();$('#player-controls').replaceChildren();$('#return-menu').disabled=false;$('#force-exit').hidden=true;$('#return-menu').textContent='RETURN TO MENU';update();document.querySelector('nav button[data-page="collection"]')?.click?.();start.focus();if(saved)window.dispatchEvent?.(new Event('jam-game-returned'))}
 $('#return-menu').onclick=()=>{
- if(!frame||closing)return;if(active.kind!=='native'){removeFrame();return}
+ if(!frame||closing)return;if(active.kind!=='native'){removeFrame(active.kind==='webretro');return}
  closing=true;$('#return-menu').disabled=true;$('#return-menu').textContent='SAVING…';frame.contentWindow.postMessage({type:'jam-close'},location.origin);
  closeTimer=setTimeout(()=>{if(!closing)return;$('#return-menu').disabled=false;$('#return-menu').textContent='SAVE TAKING TOO LONG — RETRY';closing=false;$('#force-exit').hidden=false},15000);
 };
@@ -76,7 +76,7 @@ window.addEventListener('message',e=>{
  if(e.data?.type==='jam-audio-status'&&active?.kind!=='hosted'){bar?.setAudio(e.data.status);applyGameMute();return}
  if(e.data?.type==='jam-control-bindings'&&active?.kind==='webretro'&&Array.isArray(e.data.rows)){const bindings=parseBindingRows(e.data.rows);if(bindings.length){bar?.setBindings(bindings);void writeSetting('control-bindings-v14:'+activeGame.system,bindings).catch(()=>{})}return}
  if(active?.kind!=='native')return;
- if(e.data?.type==='jam-closed')removeFrame();
+ if(e.data?.type==='jam-closed')removeFrame(true);
  if(e.data?.type==='jam-close-error'){clearTimeout(closeTimer);closing=false;$('#return-menu').disabled=false;$('#return-menu').textContent='RETRY RETURN TO MENU'}
 });
 $('#force-exit').onclick=()=>{if(confirm('Force exit? Recent progress may be lost because the engine has not confirmed its save flush.'))removeFrame()};window.jamPlay=()=>start.click();update();

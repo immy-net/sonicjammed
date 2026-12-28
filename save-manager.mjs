@@ -1,7 +1,8 @@
-import {readNativeState,writeNativeState} from './native-state.mjs?v=16';
+import {readNativeState,writeNativeState,safeNativePath} from './native-state.mjs?v=16';
 // Saves live in two places: native ports (S1, S2, CD) keep a file snapshot per game;
 // cartridge games share WebRetro's own databases. Hosted games keep theirs on another site.
 const NATIVE={s1:'Sonic 1 (2013)',s2:'Sonic 2 (2013)',cd:'Sonic CD (2011)'},FORMAT='sonic-jammed-saves-v1';
+const binaryTypes=new Map([ArrayBuffer,DataView,Int8Array,Uint8Array,Uint8ClampedArray,Int16Array,Uint16Array,Int32Array,Uint32Array,Float32Array,Float64Array,BigInt64Array,BigUint64Array].map(type=>[type.name,type]));
 const prefix=()=>'sonic-jam-webretro:'+new URL('./',import.meta.url).pathname+':';
 export function encode(v){
  if(v instanceof Date)return {$t:'Date',v:v.getTime()};
@@ -14,7 +15,12 @@ export function decode(v){
  if(Array.isArray(v))return v.map(decode);
  if(!v||typeof v!=='object')return v;
  if(v.$t==='Date')return new Date(v.v);
- if(v.$t){const u=Uint8Array.from(atob(v.v),c=>c.charCodeAt(0));if(v.$t==='ArrayBuffer')return u.buffer;if(v.$t==='Uint8Array')return u;const T=globalThis[v.$t];return new T(u.buffer)}
+ if(v.$t){
+  const Type=binaryTypes.get(v.$t);
+  if(!Type||typeof v.v!=='string')throw Error('This save backup contains an unsupported binary value.');
+  const bytes=Uint8Array.from(atob(v.v),letter=>letter.charCodeAt(0));
+  return Type===ArrayBuffer?bytes.buffer:new Type(bytes.buffer);
+ }
  return Object.fromEntries(Object.entries(v).map(([k,x])=>[k,decode(x)]));
 }
 const done=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);r.onblocked=()=>no(Error('Close other tabs of this site and try again.'))});
@@ -34,21 +40,101 @@ export async function dumpDatabases(){
  }
  return out;
 }
-export async function restoreDatabases(list){
+function initStores(event,stores){
+ const db=event.target.result;
+ for(const spec of stores){
+  const store=db.createObjectStore(spec.name,{keyPath:spec.keyPath,autoIncrement:spec.autoIncrement});
+  for(const i of spec.indexes)store.createIndex(i.name,i.keyPath,{unique:i.unique,multiEntry:i.multiEntry});
+ }
+}
+function checkStores(db,specs){
+ const names=specs.map(store=>store.name).sort();
+ if(JSON.stringify([...db.objectStoreNames])!==JSON.stringify(names))throw Error('This browser has a different version of the cartridge save database.');
+ if(!names.length)return;
+ const tx=db.transaction(names,'readonly');
+ for(const spec of specs){
+  const store=tx.objectStore(spec.name);
+  const indexes=[...store.indexNames].map(name=>{
+   const i=store.index(name);
+   return {name,keyPath:i.keyPath,unique:i.unique,multiEntry:i.multiEntry};
+  });
+  if(JSON.stringify(store.keyPath)!==JSON.stringify(spec.keyPath)||store.autoIncrement!==spec.autoIncrement||
+     JSON.stringify(indexes)!==JSON.stringify(spec.indexes))throw Error('This browser has a different version of the cartridge save database.');
+ }
+}
+function replaceRows(db,specs){
+ if(!specs.length)return Promise.resolve();
+ const tx=db.transaction(specs.map(store=>store.name),'readwrite'),end=finished(tx);
+ try{
+  for(const spec of specs){
+   const store=tx.objectStore(spec.name);store.clear();
+   for(const [key,value] of spec.rows)store.keyPath===null?store.put(value,key):store.put(value);
+  }
+ }catch(error){
+  tx.abort();
+  return end.catch(()=>{throw error});
+ }
+ return end;
+}
+export async function restoreDatabases(list,{preserveSchema=false}={}){
  const ready=list.map(d=>({...d,stores:d.stores.map(s=>({...s,rows:s.rows.map(([k,v])=>[decode(k),decode(v)])}))}));
- for(const d of ready){
-  const name=prefix()+d.name;await done(indexedDB.deleteDatabase(name));
-  const request=indexedDB.open(name,d.version);
-  request.onupgradeneeded=()=>{for(const s of d.stores){const os=request.result.createObjectStore(s.name,{keyPath:s.keyPath,autoIncrement:s.autoIncrement});for(const i of s.indexes)os.createIndex(i.name,i.keyPath,{unique:i.unique,multiEntry:i.multiEntry})}};
-  const db=await done(request);
-  for(const s of d.stores){const t=db.transaction(s.name,'readwrite'),os=t.objectStore(s.name),end=finished(t);for(const [k,v] of s.rows)s.keyPath===null?os.put(v,k):os.put(v);await end}
-  db.close();
+ const opened=[];
+ try{
+  const known=preserveSchema?await indexedDB.databases():[];
+  for(const d of ready){
+   const name=prefix()+d.name,existing=known.some(item=>item.name===name);
+   if(!preserveSchema)await done(indexedDB.deleteDatabase(name));
+   const request=existing?indexedDB.open(name):indexedDB.open(name,d.version);
+   request.onupgradeneeded=event=>{if(event.oldVersion===0)initStores(event,d.stores);else if(preserveSchema)event.target.transaction.abort()};
+   const db=await done(request);
+   opened.push({db,stores:d.stores});
+   if(preserveSchema)checkStores(db,d.stores);
+  }
+  for(const {db,stores} of opened)await replaceRows(db,stores);
+ }finally{
+  for(const {db} of opened)db.close();
  }
 }
 export function parseBackup(text){
  const b=JSON.parse(text);
- if(b?.format!==FORMAT||typeof b.native!=='object'||!Array.isArray(b.databases))throw Error('That is not a Sonic Jammed save backup.');
+ if(b?.format!==FORMAT||!b.native||typeof b.native!=='object'||Array.isArray(b.native)||!Array.isArray(b.databases))throw Error('That is not a Sonic Jammed save backup.');
  return b;
+}
+export async function nativeSaves(){
+ const saves={};
+ for(const id in NATIVE){
+  const value=await readNativeState(id);
+  if(value)saves[id]=encode(value);
+ }
+ return saves;
+}
+export async function captureBackup(){
+ return {format:FORMAT,native:await nativeSaves(),databases:await dumpDatabases()};
+}
+export function prepareBackup(backup){
+ const native=[];
+ for(const id in NATIVE){
+  if(!Object.hasOwn(backup.native,id))continue;
+  const save=decode(backup.native[id]);
+  if(save?.game!==id||!Array.isArray(save.files)||save.files.some(file=>!(file?.data instanceof Uint8Array)||!safeNativePath(file.name)))throw Error('This backup has an invalid native save.');
+  native.push([id,save]);
+ }
+ for(const database of backup.databases){
+  if(typeof database?.name!=='string'||!database.name||!Number.isSafeInteger(database.version)||database.version<1||!Array.isArray(database.stores))throw Error('This backup has an invalid cartridge database.');
+  for(const store of database.stores){
+   if(typeof store?.name!=='string'||!Array.isArray(store.indexes)||!Array.isArray(store.rows))throw Error('This backup has an invalid cartridge store.');
+   for(const row of store.rows){
+    if(!Array.isArray(row)||row.length!==2)throw Error('This backup has an invalid cartridge record.');
+    decode(row[0]);decode(row[1]);
+   }
+  }
+ }
+ return native;
+}
+export async function applyBackup(backup,options){
+ const native=prepareBackup(backup);
+ await restoreDatabases(backup.databases,options);
+ for(const [id,save] of native)await writeNativeState(id,save);
 }
 if(typeof document!=='undefined'){
  const make=(tag,text,cls)=>{const el=document.createElement(tag);if(text)el.textContent=text;if(cls)el.className=cls;return el};
@@ -57,16 +143,16 @@ if(typeof document!=='undefined'){
  const say=text=>{status.textContent=text};status.setAttribute('role','status');file.type='file';file.accept='.json';file.hidden=true;close.className='close';close.setAttribute('aria-label','Close save manager');
  const download=(name,data)=>{const url=URL.createObjectURL(new Blob([JSON.stringify({format:FORMAT,created:new Date().toISOString(),native:{},databases:[],...data})],{type:'application/json'})),a=make('a');a.href=url;a.download=name+'-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000)};
  const idle=()=>{if(document.body.classList.contains('game-is-running'))throw Error('Exit the running game first.')};
- async function nativeSaves(){const out={};for(const id in NATIVE){const value=await readNativeState(id);if(value)out[id]=encode(value)}return out}
  async function refresh(){
   list.replaceChildren();const native=await nativeSaves();
   for(const [id,name] of Object.entries(NATIVE)){const v=native[id],row=make('p',name+': '+(v?v.files.length+' save files, updated '+new Date(v.updated).toLocaleString()+' ':'no save yet '));if(v)row.append(button('EXPORT',()=>{idle();download('save-'+id,{native:{[id]:v}})}));list.append(row)}
   const dbs=await dumpDatabases(),count=dbs.flatMap(d=>d.stores).reduce((n,s)=>n+s.rows.length,0),row=make('p','Cartridge games (shared storage): '+(count?count+' stored entries ':'nothing stored yet '));
   if(count)row.append(button('EXPORT',()=>{idle();download('cartridge-saves',{databases:dbs})}));list.append(row);
  }
- const all=button('BACK UP ALL',async()=>{idle();download('sonic-jammed-all-saves',{native:await nativeSaves(),databases:await dumpDatabases()});say('Backup downloaded. Keep it somewhere safe.')});
+ const all=button('BACK UP ALL',async()=>{idle();download('sonic-jammed-all-saves',await captureBackup());say('Backup downloaded. Keep it somewhere safe.')});
  file.onchange=async()=>{try{idle();const b=parseBackup(await file.files[0].text());if(!confirm('Replace the saves in this browser with the ones in this backup?'))return;
-   for(const id in NATIVE)if(b.native[id])await writeNativeState(id,decode(b.native[id]));await restoreDatabases(b.databases);await refresh();say('Saves restored. Reload the page before playing.')}catch(e){say(e.message)}finally{file.value=''}};
- top.append(make('h2','SAVE MANAGER'),close);body.append(list,all,button('RESTORE FROM FILE',()=>file.click()),file,status,make('p','Sonic 3 A.I.R., Sonic 4 and Sonic Mania run on other websites, so their saves cannot be backed up from here.'));dialog.append(top,body);document.body.append(dialog);
+   await applyBackup(b);await refresh();say('Saves restored. Reload the page before playing.')}catch(e){say(e.message)}finally{file.value=''}};
+ const cloud=button('CLOUD SYNC',()=>{dialog.close();document.getElementById('cloud-sync').showModal()});
+ top.append(make('h2','SAVE MANAGER'),close);body.append(list,all,button('RESTORE FROM FILE',()=>file.click()),cloud,file,status,make('p','Sonic 3 A.I.R., Sonic 4 and Sonic Mania run on other websites, so their saves cannot be backed up from here.'));dialog.append(top,body);document.body.append(dialog);
  const nav=make('button','Saves');nav.type='button';nav.onclick=()=>{say('');dialog.showModal();refresh().catch(e=>say(e.message))};document.querySelector('nav').append(nav);
 }

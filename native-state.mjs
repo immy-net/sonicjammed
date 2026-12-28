@@ -13,9 +13,9 @@ export function updateINI(text,section,key,value){
  for(let i=start+1;i<end;i++)if(rows[i].split('=')[0].trim().toLowerCase()===key.toLowerCase()){rows[i]=key+'='+value;return rows.join('\n')}
  rows.splice(end,0,key+'='+value);return rows.join('\n');
 }
-export function nativeSettings(game,text='',initialControls=true,initialAudio=true){
+export function nativeSettings(game,text='',initialControls=true,initialAudio=true,cdRenderer='software'){
  const options={Dev:{DataFile:'Data.rsdk',DevMenu:'false'},Window:{FullScreen:'false',Borderless:'false',VSync:'false',WindowScale:1,ScreenWidth:424,RefreshRate:60,ScalingMode:0}};
- if(game==='cd')Object.assign(options.Window,{HardwareRenderer:'false'});
+ if(game==='cd')options.Window.HardwareRenderer=cdRenderer==='hardware'?'true':'false';
  if(initialControls)options['Keyboard 1']={Up:82,Down:81,Left:80,Right:79,A:4,B:22,C:7,X:29,Y:22,Z:7,L:20,R:8,Start:40,Select:229};
  for(const [section,values] of Object.entries(options))for(const [key,value] of Object.entries(values))text=updateINI(text,section,key,value);
  for(const [key,value] of [['BGMVolume','1.0'],['SFXVolume','0.7']])if(!new RegExp('^'+key+'\\s*=','mi').test(text))text=updateINI(text,'Audio',key,value);

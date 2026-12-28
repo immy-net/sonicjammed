@@ -47,8 +47,8 @@ are in `base.apk → assets/Data.rsdk.xmf` for Sonic 1/2, and
 `split_packs.apk → assets/Data.rsdk.xmf` for CD. APKM extraction is not implemented
 in this site's import screen; use the previously extracted Data.rsdk files.
 
-No archive bytes are uploaded. An import that fails structural validation is not
-stored. The older `Sonic1u`, `Sonic2u` and `SonicCDu` Origins-format packs are not
+Imports are stored locally. An import that fails structural validation is not
+stored. The optional Cloud Sync upload applies to recognised cartridge ROMs. The older `Sonic1u`, `Sonic2u` and `SonicCDu` Origins-format packs are not
 supported by these mobile-data runtime targets.
 
 ## Play and saves
@@ -60,10 +60,51 @@ Native save files are backed up in IndexedDB, separately for each game. Data and
 save databases are scoped to this Pages project path. Clearing site data, using a
 private session, changing browser/device, or moving to a different project URL
 can require importing data again and may remove access to existing local saves.
-Keep your original game files. Saves do not sync between devices.
+Keep your original game files. Use Cloud Sync or the file backup in Saves to
+transfer supported saves to another browser.
 
 These are base Sonic 1/2/CD ports. Forever and Absolute mods are not integrated;
 Mania and A.I.R. remain deferred in the menu.
+
+## Cloud Sync setup
+
+Upload the changed files over Build 24. Cloud Sync requires a Google Cloud
+project controlled by the site owner. GitHub Pages continues to serve the site.
+
+1. Enable the Google Drive API in your Google Cloud project.
+2. Configure the OAuth consent screen and add the
+   `https://www.googleapis.com/auth/drive.appdata` scope. If the app is in
+   Testing, add the Google accounts that should be allowed to sign in.
+3. Create a **Web application** OAuth client. Add `https://immy-net.github.io`
+   under **Authorized JavaScript origins** for the existing Pages URL. Use the
+   scheme and hostname of your deployment if it differs.
+4. Paste the public client ID into `GOOGLE_CLIENT_ID` in `cloud-config.mjs` and
+   upload that file. Keep the client secret in Google Cloud.
+
+[Google OAuth setup](https://developers.google.com/identity/oauth2/web/guides/get-google-api-clientid)
+· [Drive app data](https://developers.google.com/workspace/drive/api/guides/appdata)
+
+Open **Saves → Cloud Sync → Connect Google Drive**. Use **Back up saves**, or enable
+backups when returning to the menu for the current connected session. In another
+browser, connect the same account and pick **Restore** beside the snapshot you
+want. Build 25 keeps separate snapshots. A restore first checks the selected
+backup and keeps a cloud copy of your current saves. Access expires with the
+Google session token. Connect again to resume backups.
+
+Under **Optional ROM backups**, choose an imported cartridge ROM and click
+**Back up selected ROM**. Only that file is uploaded, to your account’s private
+app storage. Restore it on demand in another browser. You can delete individual
+cloud backups from the same screen. RSDK archives are imported separately.
+Sonic 3 A.I.R., Sonic 4 and Sonic Mania manage saves on their own sites. For
+WebRetro, save in the game or through **Saves / States** before returning to the
+collection.
+
+## Sonic CD Special Stage 5
+
+If you see corrupted graphics or a freeze, try **Renderer → Hardware 3D** on
+Sonic CD’s startup screen. The default is Software. If the player detects a
+stopped frame loop, it offers a reload and leaves the last local save available.
+A browser tab that becomes fully unresponsive needs to be reloaded separately.
 
 ## Verification
 

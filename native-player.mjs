@@ -1,5 +1,5 @@
 import {GAME_BY_ID} from './collection.mjs?v=14';
-import {readNativeData,readNativeState,writeNativeState,nativeSettings,snapshotNativeFS,restoreNativeFS,NATIVE_PROFILE,NATIVE_AUDIO_PROFILE} from './native-state.mjs?v=16';
+import {readNativeData,readNativeState,writeNativeState,nativeSettings,snapshotNativeFS,restoreNativeFS,NATIVE_PROFILE,NATIVE_AUDIO_PROFILE} from './native-state.mjs?v=25';
 import {fitNativeCanvas} from './native-display.mjs?v=16';
 import {observeNativeAudio} from './native-audio-meter.mjs?v=15';
 import {CD_CUTSCENES,cdCutsceneURL} from './cd-cutscene-catalogue.mjs?v=17';
@@ -7,9 +7,11 @@ import {createCDCutscenePlayer} from './cd-cutscene-player.mjs?v=20';
 import {createNativePixelPresenter} from './native-pixel-presenter.mjs?v=18';
 const game=new URLSearchParams(location.search).get('game'),entry=GAME_BY_ID[game],$=id=>document.getElementById(id),canvas=$('canvas');
 let data=null,saved=null,engine=null,audio=null,movies=null,pixels=null,gameMuted=false,audioGain=null,routedAudioNode=null,previousMovieMute=false,starting=false,running=false,paused=false,closing=false,timer=null,saveTimer=null,idleSave=null,persisting=Promise.resolve(),lastPublish='',lastPlayerPublish='',meter=null,frameRate=60,displayMode='standard',fitPending=false,displayGeometry=null,log=[];
+const cdRendererKey='sonic-jammed:cd-renderer:'+new URL('./',location.href).pathname;
+let cdRenderer='software',lastCdFrame=null,cdStallSamples=0;
 const note=text=>{$('player-note').textContent=text};
 const send=(type,values={})=>{if(parent!==window)parent.postMessage({type,...values},location.origin)};
-function report(){return {build:18,game,experimental:true,running,paused,targetFrameRate:frameRate,cutscene:movies?.inspect(),pixels:pixels?.inspect(),audio:{state:audio?.state||'waiting',sampleRate:audio?.sampleRate,...meter?.inspect(),SDLDevice:!!engine?.SDL2?.audio?.scriptProcessorNode},canvas:{width:canvas.width,height:canvas.height,displayWidth:canvas.clientWidth,displayHeight:canvas.clientHeight,mode:displayMode,geometry:displayGeometry,configuredScalingMode:0},log:log.slice(-18)}}
+function report(){return {build:25,game,cdRenderer:game==='cd'?cdRenderer:undefined,engineFrame:engine?.JamRuntime?.Browser.mainLoop.currentFrameNumber,experimental:true,running,paused,targetFrameRate:frameRate,cutscene:movies?.inspect(),pixels:pixels?.inspect(),audio:{state:audio?.state||'waiting',sampleRate:audio?.sampleRate,...meter?.inspect(),SDLDevice:!!engine?.SDL2?.audio?.scriptProcessorNode},canvas:{width:canvas.width,height:canvas.height,displayWidth:canvas.clientWidth,displayHeight:canvas.clientHeight,mode:displayMode,geometry:displayGeometry,configuredScalingMode:0},log:log.slice(-18)}}
 function playerStatus(){const movie=movies?.inspect();return movie?.active?{available:movie.canToggle,paused:movie.paused}:{available:running&&!movie?.resuming,paused}}
 function audioStatus(){const movie=movies?.inspect();if(movie?.active)return {state:movie.phase==='playing'?'running':movie.phase==='ready'?'blocked':movie.phase==='loading'?'waiting':movie.phase==='error'?'error':'paused',detail:movie.phase==='playing'?'Cutscene audio playing · '+movie.label:movie.phase==='ready'?'Press Play cutscene inside the screen to enable sound.':movie.phase==='loading'?'Loading '+movie.label+'…':movie.phase==='error'?'Cutscene unavailable · Retry or Skip inside the screen.':'Cutscene paused · Resume or Skip inside the screen.',contexts:audio?1:0};const detected=!!meter?.inspect().nonzeroBuffers;let state=paused?'paused':!running?'waiting':audio?.state==='running'?'running':'blocked';return {state,detail:paused?'Sound paused with the player.':!running?'Start the game to initialise audio.':audio?.state!=='running'?'Click the game or Enable audio to unlock sound.':detected?'Game audio output detected · Check game volume and tab mute if silent.':'Audio device running; game output has not yet been detected.',contexts:audio?1:0}}
 function publish(force=false){const value=audioStatus(),key=JSON.stringify(value);if(force||key!==lastPublish){lastPublish=key;send('jam-audio-status',{status:value})}const status=playerStatus(),playerKey=JSON.stringify(status);if(force||playerKey!==lastPlayerPublish){lastPlayerPublish=playerKey;send('jam-player-status',{status})}}
@@ -26,6 +28,10 @@ async function enableAudio(){if(document.hidden)return audioStatus();if(movies?.
 async function togglePause(){if(document.hidden)return playerStatus();if(movies?.inspect().active){const result=await movies.togglePause();publish();return result}if(!running)return playerStatus();try{if(paused){engine.resumeMainLoop();paused=false;await enableAudio()}else{engine.pauseMainLoop();paused=true;await audio?.suspend()}publish();return {available:true,paused}}catch(error){note(error.message);return {available:false,paused,detail:error.message}}}
 window.JamAudio={resume:enableAudio,inspect:audioStatus,report};window.JamPlayer={inspect:playerStatus,togglePause};window.JamNativeCompat={inspect:report};
 if(game==='cd'){
+ const renderer=$('cd-renderer-mode');
+ try{renderer.value=localStorage.getItem(cdRendererKey)==='hardware'?'hardware':'software'}catch{}
+ renderer.onchange=()=>{try{localStorage.setItem(cdRendererKey,renderer.value)}catch{}};
+ $('cd-renderer').hidden=false;
  $('cd-cutscenes').hidden=false;
  for(const slot of CD_CUTSCENES){const option=document.createElement('option');option.value=slot.file;option.textContent=slot.label;$('cd-movie-select').append(option)}
  movies=createCDCutscenePlayer({video:$('cd-movie'),overlay:$('cd-movie-layer'),title:$('cd-movie-title'),status:$('cd-movie-status'),playButton:$('cd-movie-play'),skipButton:$('cd-movie-skip'),readClip:cdCutsceneURL,onNotice:note,onChange:()=>publish(),
@@ -36,6 +42,23 @@ if(game==='cd'){
  window.addEventListener('keydown',event=>movies.keydown(event),true);
 }
 function failure(error){starting=false;clearInterval(timer);clearInterval(saveTimer);$('display-size').hidden=true;$('native-start').textContent=engine?'RELOAD PLAYER':'START GAME';$('native-start').disabled=false;$('boot').hidden=false;$('status').className='error';$('status').textContent=error.message||String(error);publish()}
+function cdEngineFailure(error){
+ if(!running)return;
+ running=false;paused=true;cancelAutosave();
+ try{engine.pauseMainLoop()}catch{}
+ void audio?.suspend().catch(()=>{});
+ const message=error.message||String(error);
+ log.push('CD '+cdRenderer+' renderer: '+message);
+ failure(Error(message+' Your last local save is available after restarting. '+(cdRenderer==='software'?'Try Hardware 3D before restarting.':'Try Software before restarting.')));
+}
+function monitorCDLoop(){
+ if(game!=='cd')return;
+ const frame=engine.JamRuntime.Browser.mainLoop.currentFrameNumber;
+ const suspended=document.hidden||paused||closing||movies?.inspect().active||movies?.inspect().resuming;
+ cdStallSamples=!suspended&&frame===lastCdFrame?cdStallSamples+1:0;
+ lastCdFrame=frame;
+ if(cdStallSamples>=4)cdEngineFailure(Error('Sonic CD stopped advancing frames.'));
+}
 function persist(){if(!running||!engine?.JamRuntime)return Promise.resolve();persisting=persisting.catch(()=>{}).then(async()=>{const write=engine.asm?.jamWriteSave;if(typeof write==='function'&&write()===0)throw Error('The engine did not confirm its save write.');const value={version:1,game,keyboardProfile:NATIVE_PROFILE,audioProfile:NATIVE_AUDIO_PROFILE,updated:Date.now(),files:snapshotNativeFS(engine.JamRuntime.FS)};await writeNativeState(game,value);saved=value});return persisting}
 function cancelAutosave(){if(idleSave!==null){if(typeof cancelIdleCallback==='function')cancelIdleCallback(idleSave);else clearTimeout(idleSave);idleSave=null}}
 function autosave(){if(closing||!running||idleSave!==null)return;const save=()=>{idleSave=null;if(!closing&&running)void persist().catch(error=>note('Autosave could not finish: '+error.message))};idleSave=typeof requestIdleCallback==='function'?requestIdleCallback(save,{timeout:5000}):setTimeout(save,0)}
@@ -47,24 +70,31 @@ const held=new Set(),synthetic=new WeakSet();let keyTarget=canvas;
 function action(event){if(synthetic.has(event)||!running||(event.type==='keydown'&&movies?.inspect().active)||event.ctrlKey||event.altKey||event.metaKey||event.target?.closest?.('input,textarea,select,[contenteditable="true"]'))return;if(!['KeyA','KeyZ','KeyX'].includes(event.code))return;event.preventDefault();event.stopImmediatePropagation();keyTarget=event.target;const wasDown=held.size>0;if(event.type==='keydown')held.add(event.code);else held.delete(event.code);const isDown=held.size>0;if(wasDown===isDown)return;const copy=new KeyboardEvent(isDown?'keydown':'keyup',{key:'a',code:'KeyA',keyCode:65,which:65,bubbles:true,cancelable:true});for(const key of ['keyCode','which'])if(copy[key]!==65)Object.defineProperty(copy,key,{get:()=>65});synthetic.add(copy);keyTarget.dispatchEvent(copy)}
 window.addEventListener('keydown',action,true);window.addEventListener('keyup',action,true);canvas.addEventListener('pointerdown',()=>{canvas.focus();void enableAudio()});
 async function start(){
- if(starting||running||!data||movies?.inspect().active||movies?.inspect().resuming)return;if(engine){location.reload();return}starting=true;$('native-start').disabled=true;$('status').className='';$('status').textContent='Loading the supplied WASM engine…';
+ if(starting||running||!data||movies?.inspect().active||movies?.inspect().resuming)return;if(engine){location.reload();return}starting=true;if(game==='cd')cdRenderer=$('cd-renderer-mode').value;$('native-start').disabled=true;$('status').className='';$('status').textContent='Loading the supplied WASM engine…';
  // Create/resume on the actual in-frame click, then hand this device directly
  // to the supplied SDL2 implementation. No AudioContext proxy or parent lease.
  try{const Audio=window.AudioContext||window.webkitAudioContext;audio=new Audio({sampleRate:44100,latencyHint:'interactive'});void audio.resume().catch(()=>{})}catch(error){failure(Error('Web Audio could not initialise: '+error.message));return}
  try{
   const response=await fetch('./native-engines.json?v=18',{cache:'no-store'});if(!response.ok)throw Error('The native engine manifest is missing. Upload native-engines.json and the vendor folders from this update.');const config=(await response.json())[game];if(!config)throw Error('Unknown native engine.');
   let resolveReady,rejectReady;const ready=new Promise((resolve,reject)=>{resolveReady=resolve;rejectReady=reject});
-  const module={canvas,noInitialRun:true,noExitRuntime:true,jamDataSize:data.bytes.byteLength,SDL2:{audioContext:audio},getPreloadedPackage:()=>data.bytes,locateFile:name=>new URL(name.endsWith('.wasm')?config.wasm:config.script,location.href).href,preRun:[()=>{const runtime=module.JamRuntime;runtime.ENV.SDL_AUDIODRIVER='emscripten';restoreNativeFS(runtime.FS,saved?.files);let ini='';try{ini=runtime.FS.readFile('/settings.ini',{encoding:'utf8'})}catch{}runtime.FS.writeFile('/settings.ini',nativeSettings(game,ini,saved?.keyboardProfile!==NATIVE_PROFILE,saved?.audioProfile!==NATIVE_AUDIO_PROFILE))}],onRuntimeInitialized:()=>resolveReady(),onAbort:reason=>{const error=Error(String(reason));if(running){running=false;paused=true;clearInterval(timer);void audio?.suspend().catch(()=>{});failure(error)}else rejectReady(error)},print:text=>{log.push(String(text));if(log.length>60)log.shift()},printErr:text=>{log.push(String(text));if(log.length>60)log.shift()}};
+  const module={canvas,noInitialRun:true,noExitRuntime:true,jamDataSize:data.bytes.byteLength,SDL2:{audioContext:audio},getPreloadedPackage:()=>data.bytes,locateFile:name=>new URL(name.endsWith('.wasm')?config.wasm:config.script,location.href).href,preRun:[()=>{const runtime=module.JamRuntime;runtime.ENV.SDL_AUDIODRIVER='emscripten';restoreNativeFS(runtime.FS,saved?.files);let ini='';try{ini=runtime.FS.readFile('/settings.ini',{encoding:'utf8'})}catch{}runtime.FS.writeFile('/settings.ini',nativeSettings(game,ini,saved?.keyboardProfile!==NATIVE_PROFILE,saved?.audioProfile!==NATIVE_AUDIO_PROFILE,cdRenderer))}],onRuntimeInitialized:()=>resolveReady(),onAbort:reason=>{const error=Error(String(reason));if(game==='cd'&&running){cdEngineFailure(error)}else if(running){running=false;paused=true;clearInterval(timer);void audio?.suspend().catch(()=>{});failure(error)}else rejectReady(error)},print:text=>{log.push(String(text));if(log.length>60)log.shift()},printErr:text=>{log.push(String(text));if(log.length>60)log.shift()}};
   if(movies)module.JamVideo={request:name=>movies.request(name)};
   if(pixels){module.JamPixels=pixels;const prepare=module.preRun[0];module.preRun[0]=()=>{prepare();module.JamRuntime.ENV.SDL_RENDER_SCALE_QUALITY='nearest'}}
   window.Module=module;engine=module;const script=document.createElement('script');script.src=new URL(config.script,location.href).href;script.onerror=()=>rejectReady(Error('The native engine script could not load. Upload the vendor folders from this update.'));document.head.append(script);await ready;
   const result=module.asm.jamSDLInit(0x10);if(result<0)log.push('SDL audio subsystem initialisation failed: '+module.JamRuntime.UTF8ToString(module.asm.jamSDLError()));
   canvas.hidden=false;
   try{module.JamRuntime.callMain([])}catch(error){if(error!=='unwind')throw error}
-  if(!module.JamRuntime.Browser.mainLoop.func)throw Error('The engine could not start its game loop. This port remains experimental; use SAVE PLAYER REPORT from Controls for the engine log.');
+  const loop=module.JamRuntime.Browser.mainLoop;
+  if(!loop.func)throw Error('The engine could not start its game loop. This port remains experimental; use SAVE PLAYER REPORT from Controls for the engine log.');
+  if(game==='cd'){
+   const iterate=loop.runIter;
+   loop.runIter=function(callback){
+    try{return iterate.call(this,callback)}catch(error){cdEngineFailure(error)}
+   };
+  }
   module.JamRuntime.setTiming(0,1000/60);frameRate=60;running=true;if(movies?.inspect().active){engine.pauseMainLoop();paused=true;void audio?.suspend()}
   if(!module.SDL2?.audio?.scriptProcessorNode)try{module.asm.jamSDLInit(0x10);module.asm.jamInitAudio()}catch(error){log.push('Audio recovery: '+error.message)}
-  observeAudio();$('boot').hidden=true;$('display-size').hidden=false;fit();canvas.focus();starting=false;publish();timer=setInterval(()=>{observeAudio();publish()},1000);saveTimer=setInterval(autosave,60000);
+  observeAudio();$('boot').hidden=true;$('display-size').hidden=false;fit();canvas.focus();starting=false;publish();timer=setInterval(()=>{monitorCDLoop();if(running){observeAudio();publish()}},1000);saveTimer=setInterval(autosave,60000);
  }catch(error){failure(error)}
 }
 $('native-start').onclick=start;
